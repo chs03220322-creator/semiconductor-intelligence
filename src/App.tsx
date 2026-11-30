@@ -895,11 +895,11 @@ const supplyDram:SupplySeries[]=[
 {name:'Nanya',values:[3.3,3.3,4,5.3,5.7,6.9],notes:[]}
 ];
 const supplyNand:SupplySeries[]=[
-{name:'삼성전자',values:[410,410],notes:['기존 NAND 설비','기존 라인 유지 전망']},
-{name:'SK하이닉스·Solidigm',values:[220,210],notes:['기존 설비','M11·M12·M14 생산 배분 변화']},
-{name:'Micron',values:[120,120],notes:['싱가포르 기존 설비','표 기준 동일 CAPA']},
-{name:'Kioxia',values:[405,410],notes:['기존 설비','Fab5·6·7 생산 배분 변화']},
-{name:'YMTC',values:[150,175],notes:['기존 설비','우한 3공장 증설 전망']}
+{name:'삼성전자',values:[574,636,489,473,414,348,310],notes:[]},
+{name:'SK하이닉스',values:[195,293,234,215,233,234,230],notes:[]},
+{name:'Micron',values:[170,169,134,143,130,130,130],notes:[]},
+{name:'Kioxia·SanDisk',values:[496,475,395,443,400,409,443],notes:[]},
+{name:'YMTC',values:[66,98,120,125,148,180,219],notes:[]}
 ];
 const supplyTotal:SupplySeries[]=[
 {name:'삼성전자',values:[1158,1289,1016,1087,1069,1038,1095],notes:[]},
@@ -934,14 +934,15 @@ function SupplyPanel({title,unit,years,series,description,comparable=true}:{titl
  </svg>
  <div className="legend-row">{series.map((item,j)=><span key={item.name}><i style={{background:colors[j%colors.length]}}/>{item.name}</span>)}</div>
  <div className="line-labels">{years.map((year,i)=><button type="button" key={year} className={i===index?'chosen':''} aria-pressed={i===index} onClick={()=>setIndex(i)}>{year}</button>)}</div>
- <h4>{years[index]} · 기업별 변화</h4><div className="table-wrap"><table><thead><tr><th>기업</th><th>수량</th><th>전년 증감량</th><th>증감률</th><th>관련 공급 요인</th></tr></thead><tbody>{series.map((item,j)=>{const v=item.values[index],prev=item.values[index-1],delta=index>0&&comparable&&Number.isFinite(prev)?v-prev:null;return <tr key={item.name}><td style={{color:colors[j%colors.length]}}>{item.name}</td><td>{v.toLocaleString('ko-KR')}</td><td>{delta===null?'—':signed(delta)}</td><td>{delta===null||!prev?'—':signed(delta/prev*100)+'%'}</td><td>{item.notes[index]||'세부 요인 미확보'}</td></tr>})}</tbody></table></div>
+
  </section>
 }
 function Supply(){return <>
  <Title eyebrow="07 / MEMORY SUPPLY" title="메모리 공급" desc="기업별 생산·출하 지표와 팹 증설을 비교합니다. 지표별 단위 및 전망 기준을 구분합니다."/>
- <SupplyPanel title="전체 메모리 생산능력 (웨이퍼 투입량 기준)" unit="월 천 장" years={['2021','2022','2023','2024','2025','2026E','2027E']} series={supplyTotal} description="TrendForce·KGI 추정 DRAM+NAND 웨이퍼 투입량 합산 · 실제 생산능력과 구분"/>
+ <SupplyPanel title="전체 메모리 웨이퍼 투입량" unit="월 천 장" years={['2021','2022','2023','2024','2025','2026E','2027E']} series={supplyTotal} description="TrendForce·KGI 그림 6·7 합산 · 월평균 웨이퍼 투입량 추정 · bit 생산량 및 최대 CAPA와 다름"/>
+ <div className="panel"><h3>웨이퍼 투입량과 bit 공급의 차이</h3><p className="muted">NAND 고단화와 DRAM 미세화로 웨이퍼당 bit 생산량이 증가할 수 있습니다. 웨이퍼 투입량 감소를 bit 공급 감소로 해석하면 안 됩니다. Omdia 2024년 12월 추정 글로벌 출하량 기준 2021~2024년 DRAM은 192.974→254.623 십억 Gb, NAND는 608.813→845.116 십억 GB로 증가했습니다.</p><a href="https://kind.krx.co.kr/external/2025/06/25/000285/20250625000962/10601.htm" target="_blank" rel="noreferrer">Omdia 출하량 원자료 (KRX 공시)</a></div>
  <SupplyPanel title="DRAM bit 생산량" unit="십억 Gb" years={['2023','2024','2025E','2026E','2027E','2028E']} series={supplyDram} description="미래에셋 추정 · 2025년 이전 자료와 2026년 10월 전망 연결"/>
- <SupplyPanel title="NAND 생산능력" unit="월 천 장" years={['2025E','2026E']} series={supplyNand} description="Omdia·IBK 2025년 말 전망 표 기준"/>
+ <SupplyPanel title="NAND 웨이퍼 투입량" unit="월 천 장" years={['2021','2022','2023','2024','2025','2026E','2027E']} series={supplyNand} description="TrendForce·KGI 그림 7 · 월평균 웨이퍼 투입량 추정"/>
  <SupplyPanel title="NAND 웨이퍼 생산량" unit="연간 백만 장" years={['2026E','2027E']} series={supplyNandRecent} description="Omdia 추정(조선비즈 인용) · bit 생산량 아님 · Micron·Kioxia 미확보"/>
  <SupplyPanel title="HBM 웨이퍼 투입능력" unit="월 천 장" years={['2025E','2026E','2027E']} series={supplyHbm} comparable={false} description="06.ai 종합 추정 · 연말/연평균 혼재로 증감률 산출 보류 · 실제 생산량 아님"/>
  <div className="panel"><h3>신규 팹 일정</h3><Table headers={['연도','기업','팹','제품','예상 단계']} rows={[[2026,'삼성전자','P4','DRAM·HBM','증설'],[2026,'SK하이닉스','M15X','DRAM·HBM','증설'],[2027,'삼성전자','P5','DRAM·NAND','장비 반입 전망'],[2027,'SK하이닉스','Y1','DRAM','2월 첫 클린룸 목표'],[2027,'Micron','ID1·퉁뤄','DRAM','초기 생산 전망'],[2028,'삼성전자','P5','DRAM·NAND','순차 가동 전망'],[2028,'SK하이닉스','M17','NAND','12월 첫 클린룸 목표'],[2028,'Micron','싱가포르','NAND','신규 생산 전망'],[2029,'SK하이닉스','Y2','DRAM·HBM','6월 첫 클린룸 목표'],[2033,'SK하이닉스','Y1~Y4','메모리','4개 팹 건설 완료 목표']]}/><p className="muted">클린룸 개방·장비 반입·웨이퍼 생산·판매 가능 출하는 서로 다른 단계입니다. 관련 공급 요인은 정성적 해석이며 팹별 기여량 확정치가 아닙니다.</p></div>
