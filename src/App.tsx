@@ -567,7 +567,7 @@ function NasdaqTop10Panel(){ const [selected,setSelected]=useState('전체');
  </div>
 }
 function Capex(){return <>
- <Title eyebrow="04 / HYPERSCALER INVESTMENT" title="빅테크 CAPEX" desc="하이퍼스케일러와 반도체 공급업체의 공개 설비투자를 비교합니다. 회사별 FY/CY와 CAPEX 정의 차이를 구분합니다."/>
+ <Title eyebrow="04 / HYPERSCALER INVESTMENT" title="빅테크 CAPEX" desc="하이퍼스케일러의 공개 설비투자와 TSMC·NVIDIA 매출 추이를 비교합니다. 회사별 FY/CY와 CAPEX 정의 차이를 구분합니다."/>
  <div className="panel"><h3>최근 분기 CAPEX 규모 참고 · 공시 정의 상이</h3><p className="muted">2026년 7~9월에 해당하는 최신 공개 분기 기준. Microsoft FY27 Q1은 2026년 7~9월이며, 나머지는 CY26 Q3입니다. 회사별 CAPEX 정의가 달라 직접적인 투자 강도 순위가 아닌 규모 참고용입니다.</p><Table headers={['기업','기간','분기 CAPEX','비교 기준']} rows={[
   ['Amazon','3Q26','$77.259B','Gross PPE purchases'],
   ['Alphabet','3Q26','$51.4B','PPE purchases'],
@@ -580,14 +580,21 @@ function Capex(){return <>
   ['Meta','CY2025','$69.69B','PPE purchases; finance lease principal 별도'],
   ['Microsoft','FY2025','$64.55B','Additions to PPE']
  ]}/><Sources items={['Microsoft · FY2026 Annual Report','Alphabet · 3Q26 SEC 10-Q','Amazon · 3Q26 실적','Meta · 3Q26 SEC 10-Q']}/></div>
- <div className="panel"><h3>반도체 공급업체 투자 참고</h3><Table headers={['기업','기간','분기 CAPEX','누계','정의']} rows={supplierCapex.map(x=>[x.company,x.period,x.quarter,x.ytd,x.definition])}/><Sources items={['Samsung Electronics · 3Q26 실적','Micron · FY2026 Q4 및 연간 실적']}/></div>
- <div className="panel"><h3>CAPEX 해석 시 주의사항</h3><Table headers={['기업','기간·정의','비교 주의']} rows={[
-  ['Microsoft','FY 종료 6월 · additions to PPE','FY 기준; FY27 Q1 CAPEX에는 finance leases 포함'],
-  ['Alphabet','CY · PPE purchases','PPE purchase 기준; 분기·누계는 상단 표 참조'],
-  ['Amazon','CY · gross PPE purchases','Gross purchase 기준; net proceeds와 구분'],
-  ['Meta','CY · CAPEX incl. finance lease principal','Finance lease 원금 포함 기준'],
-  ['Samsung / Micron','공급업체 설비투자','하이퍼스케일러 CAPEX와 합산하지 않음']
- ]}/></div>
+ <div className="panel">
+  <div className="panel-head"><div><h3>TSMC · NVIDIA 매출 비교</h3><p className="muted">동일 그래프에서 기업별 추이 비교 · 단위 USD bn</p></div><Pill tone="blue">통합 그래프</Pill></div>
+  <h4>연간 매출 · TSMC CY / NVIDIA FY</h4>
+  <MultiLineChart label="TSMC and NVIDIA annual revenue USD billions" height={245} series={[
+   {name:"TSMC · CY",unit:"USD bn",data:tsmcAnnual},
+   {name:"NVIDIA · FY",unit:"USD bn",data:nvidiaAnnual}
+  ]}/>
+  <h4 style={{marginTop:18}}>최근 분기 매출 · 2026년</h4>
+  <MultiLineChart label="TSMC and NVIDIA quarterly revenue USD billions" height={245} series={[
+   {name:"TSMC · CY2026",unit:"USD bn",data:[{year:"Q1",value:35.9},{year:"Q2",value:44.6},{year:"Q3",value:46.72}]},
+   {name:"NVIDIA · FY2027",unit:"USD bn",data:nvidiaQuarterly.map((p,i)=>({year:"Q"+(i+1),value:p.value}))}
+  ]}/>
+  <Notice>연간 비교는 TSMC의 CY(달력 연도)와 NVIDIA의 FY(1월 말 종료 회계연도)를 구분합니다. 분기 그래프는 각 기업의 해당 회계연도 1~3분기를 분기 순서대로 비교하며 정확한 달력상 기간은 일치하지 않습니다. 실적을 합산하거나 동일한 결산 기간으로 해석하지 마세요.</Notice>
+  <Sources items={['TSMC · 2025 Annual Report','TSMC · 3Q26 실적','NVIDIA · FY2026 full-year results','NVIDIA · 1Q FY2027 results','NVIDIA · 2Q FY2027 results','NVIDIA · 3Q FY2027 실적']}/>
+ </div>
  </>}
 
 
@@ -695,21 +702,7 @@ function Companies(){return <>
  <div className="panel"><h3>향후 5년 전망 산정 기준</h3><Notice>음영은 공개 리포트·시장 데이터에 실제 기재된 최소~최대 범위이며, 여러 기관의 추정치가 존재하는 연도만 표시합니다. 2029~2031은 공신력 있는 비교 가능 범위를 확인하지 못해 기존 장기 시나리오 선만 표시하고 음영은 넣지 않았습니다. Micron FY2027~FY2028 매출은 S&P Global 기반 컨센서스 범위로 음영 표시합니다. 영업이익은 Visible Alpha의 매출총이익률·영업비용으로 산출한 근사치이며 영업이익 범위는 공개 확인되지 않아 음영을 표시하지 않습니다. 삼성전자·SK하이닉스·Micron의 회계연도와 추정 기준은 서로 다를 수 있습니다.</Notice>
  <Sources items={['Mirae Asset Securities · Samsung Electronics · 2026-10-30','Samsung Securities · Samsung Electronics · 2026-10-08','Mirae Asset Securities · SK hynix · 2026-11','S&P Global Market Intelligence · Micron consensus estimates · 2026-11-18']}/></div>
  <div className="panel"><h3>최근 분기 실적 · 출처</h3><Sources items={['Samsung Electronics · 1Q26 실적','Samsung Electronics · 2Q26 실적','Samsung Electronics · 3Q26 실적','SK hynix · 1Q26 실적','SK hynix · 2Q26 실적','SK hynix · 3Q26 실적','Micron · FY2026 Q1 실적','Micron · FY2026 Q2 실적','Micron · FY2026 Q4 및 연간 실적']}/></div>
- <div className="panel">
-  <div className="panel-head"><div><h3>TSMC · NVIDIA 매출 비교</h3><p className="muted">동일 그래프에서 기업별 추이 비교 · 단위 USD bn</p></div><Pill tone="blue">통합 그래프</Pill></div>
-  <h4>연간 매출 · TSMC CY / NVIDIA FY</h4>
-  <MultiLineChart label="TSMC and NVIDIA annual revenue USD billions" height={245} series={[
-   {name:"TSMC · CY",unit:"USD bn",data:tsmcAnnual},
-   {name:"NVIDIA · FY",unit:"USD bn",data:nvidiaAnnual}
-  ]}/>
-  <h4 style={{marginTop:18}}>최근 분기 매출 · 2026년</h4>
-  <MultiLineChart label="TSMC and NVIDIA quarterly revenue USD billions" height={245} series={[
-   {name:"TSMC · CY2026",unit:"USD bn",data:[{year:"Q1",value:35.9},{year:"Q2",value:44.6},{year:"Q3",value:46.72}]},
-   {name:"NVIDIA · FY2027",unit:"USD bn",data:nvidiaQuarterly.map((p,i)=>({year:"Q"+(i+1),value:p.value}))}
-  ]}/>
-  <Notice>연간 비교는 TSMC의 CY(달력 연도)와 NVIDIA의 FY(1월 말 종료 회계연도)를 구분합니다. 분기 그래프는 각 기업의 해당 회계연도 1~3분기를 분기 순서대로 비교하며 정확한 달력상 기간은 일치하지 않습니다. 실적을 합산하거나 동일한 결산 기간으로 해석하지 마세요.</Notice>
-  <Sources items={['TSMC · 2025 Annual Report','TSMC · 3Q26 실적','NVIDIA · FY2026 full-year results','NVIDIA · 1Q FY2027 results','NVIDIA · 2Q FY2027 results','NVIDIA · 3Q FY2027 실적']}/>
- </div>
+
  <Cycles/>
  </>}
 function Cycles(){ 
