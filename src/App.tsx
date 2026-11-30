@@ -25,7 +25,7 @@ const menu:{id:Section;no:string;label:string;sub:string;icon:any}[]=[
   {id:'demand',no:'03',label:'AI 수요',sub:'토큰·GPU·메모리 수요',icon:Server},
   {id:'capex',no:'04',label:'빅테크 투자',sub:'주요 기업 설비투자',icon:Wallet},
   {id:'companies',no:'05',label:'기업 실적',sub:'반도체 주요 기업',icon:BarChart3},
-  {id:'market',no:'06',label:'글로벌 금융시장',sub:'미국 증시·산업별 강세 지도',icon:TrendingUp},
+  {id:'market',no:'06',label:'글로벌 금융시장',sub:'미국 증시·산업별 등락률',icon:TrendingUp},
 ];
 
 const sources=[
@@ -367,12 +367,12 @@ function Overview({period,setPeriod,scoreConfig,onScoreConfigChange}:{period:Per
   <Title eyebrow="01 / CYCLE MONITOR" title="반도체 사이클 한눈에 보기" desc="AI·메모리 수요 전망, 공개 메모리 가격, 메모리 3사 실적과 공시 재고를 반영한 공개자료 기반 참고 지수입니다. 비공개 생산 데이터는 점수에서 제외합니다."/>
   <div className="hero-score"><div className="score-main"><div className="score-label"><span className="live-dot"/> 메모리 산업 사이클 종합지수 <Pill tone="green">공개자료 기반 proxy</Pill></div><div className="score-number">{liveCycleScore}<small>/ 100</small></div><p>AI 수요 {aiDemandScore}점 · 가격 {priceMomentumScore}점 · 공급 {scores.supplyScore}점 · 재고 {inventoryScore}점 · 실적 {financialScore}점</p><div className="score-foot"><span>수요 {demandWeight}%</span><span>가격 {scores.priceWeight.toFixed(0)}%</span><span>공급 {scores.supplyWeight.toFixed(0)}%</span><span>재고 {scores.inventoryWeight.toFixed(0)}%</span><span>실적 {scores.financialWeight.toFixed(0)}%</span></div></div><div className="score-gauge"><div className="gauge-ring"><div><strong>{liveCycleScore}</strong><span>산업 사이클 지수</span></div></div><small>수급·정점 예측 확정 점수 아님</small></div></div>
   <div className="panel" style={{marginTop:14}}>
-   <div className="panel-head"><div><h3>최근 월별 반도체 사이클 종합점수</h3><p>최근 6개월 점수와 전월 대비 증감률 · 타점을 누르면 월별 상세값을 확인할 수 있습니다</p></div><Pill tone="blue">월별 추이</Pill></div>
+   <div className="panel-head"><div><h3>반도체 사이클 점수</h3><p>최근 6개월 점수와 전월 대비 증감률 · 타점을 누르면 월별 상세값을 확인할 수 있습니다</p></div><Pill tone="blue">월별 추이</Pill></div>
    <LineChart data={monthlyCycleScoreSeries(scoreConfig)} keyName="value" label="산업 사이클 종합점수 · 점수" height={190}/>
   </div>
   <ScoreControls config={scoreConfig} onChange={onScoreConfigChange}/>
   <div className="panel" style={{marginTop:14}}>
-   <div className="panel-head"><div><h3>사이클 전환 조기경보</h3><p>DRAM 가격의 최근 월간 상승률과 관측 구간 평균을 비교한 공개 데이터 기반 신호</p></div><Pill tone={scores.cycleSignal.includes('주의')?'amber':scores.cycleSignal.includes('둔화')?'blue':'green'}>{scores.cycleSignal}</Pill></div>
+   <div className="panel-head"><div><h3>사이클 조기경보</h3><p>DRAM 가격의 최근 월간 상승률과 관측 구간 평균을 비교한 공개 데이터 기반 신호</p></div><Pill tone={scores.cycleSignal.includes('주의')?'amber':scores.cycleSignal.includes('둔화')?'blue':'green'}>{scores.cycleSignal}</Pill></div>
    <div className="stats-grid three">
     <Stat label="DRAM 최근 월 평균 상승률" value={(scores.latestDramMonthly>=0?'+':'')+scores.latestDramMonthly.toFixed(1)+'%'} sub="DDR5·DRAM 공개 가격 계열 평균"/>
     <Stat label="DRAM 관측구간 월평균" value={(scores.avgDramMonthly>=0?'+':'')+scores.avgDramMonthly.toFixed(1)+'%'} sub="현재 코드에 수록된 월별 공개 가격"/>
@@ -384,7 +384,7 @@ function Overview({period,setPeriod,scoreConfig,onScoreConfigChange}:{period:Per
    <Stat label="DRAM 8Gb · 2026년 10월" value="$27.5" sub="전월 대비 +5.8% · 공개 기준가격"/>
    <Stat label="NAND 128Gb · 2026년 10월" value="$30.6" sub="전월 대비 0.0% · 공개 기준가격"/>
   </div>
-  <div className="panel"><div className="panel-head"><div><h3>사이클 판단 핵심 신호</h3><p>공개된 수요 전망·가격·분기 실적만 점수화하고 비공개 항목은 분리 표시</p></div><Pill tone="blue">5개 축 · 공개자료 기반</Pill></div>
+  <div className="panel"><div className="panel-head"><div><h3>핵심 사이클 지표</h3><p>공개된 수요 전망·가격·분기 실적만 점수화하고 비공개 항목은 분리 표시</p></div><Pill tone="blue">5개 축 · 공개자료 기반</Pill></div>
    <Table headers={['핵심 신호','현재 점수/상태','계산 기준']} rows={[
     ['AI·메모리 수요',aiDemandScore+'점',<>AI 서버 출하 <span className="tone-up">+31%</span>, Server DRAM bit CAGR, Enterprise SSD bit CAGR 공개 전망</>],
     ['메모리 가격',priceMomentumScore+'점','DDR5·DRAM 8Gb·NAND 128Gb 공개 가격 모멘텀; DRAM 16Gb 유사계열 중복 제외'],
@@ -409,7 +409,7 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
  return <>
  <Title eyebrow="02 / PRODUCT PRICING" title="메모리 제품별 가격" desc="DRAM과 NAND를 각각 하나의 월별 꺾은선 그래프로 통합했습니다. 계약가격·제품 규격·단위를 구분하고 실제 공개된 월별 데이터만 표시합니다."/>
  <div className="panel">
-  <div className="panel-head"><div><h3>산업 사이클 가격 점수</h3><p>산업 사이클 시트의 가중치 조절과 실시간 연동</p></div><Pill tone="blue">점수 연동</Pill></div>
+  <div className="panel-head"><div><h3>메모리 가격 점수</h3><p>산업 사이클 시트의 가중치 조절과 실시간 연동</p></div><Pill tone="blue">점수 연동</Pill></div>
   <div className="stats-grid three">
    <Stat label="DRAM 가격 점수" value={scores.dramScore+" / 100"} sub="DDR5 16Gb 60% · DDR4 8Gb 40%"/>
    <Stat label="NAND 가격 점수" value={Math.round(nand.score)+" / 100"} sub="NAND 128Gb MLC 기준가격"/>
@@ -423,7 +423,7 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
   <Notice>사이클 점수 산식은 기존과 동일하게 DDR5 16Gb·DDR4 8Gb·NAND 128Gb MLC 기준을 유지합니다. 새로 추가한 TLC 시계열은 가격 비교용 그래프에 포함하되, 점수에 중복 반영하지 않습니다.</Notice>
  </div>
  <div className="panel">
-  <div className="panel-head"><div><h3>DRAM 제품별 월간 계약가격</h3><p className="muted">USD/chip · DDR5 16Gb와 DDR4 8Gb · 2025년 10월~2026년 10월</p></div><Pill tone="blue">DRAM 통합 그래프</Pill></div>
+  <div className="panel-head"><div><h3>DRAM 월별 가격</h3><p className="muted">USD/chip · DDR5 16Gb와 DDR4 8Gb · 2025년 10월~2026년 10월</p></div><Pill tone="blue">DRAM 통합 그래프</Pill></div>
   <MultiLineChart label="DRAM monthly contract prices: DDR5 16Gb and DDR4 8Gb, USD per chip" height={225} zeroBaseline={false} series={[
    {name:'DDR5 16Gb (2G×8)',unit:'USD/chip',data:pricesDdr5_16},
    {name:'DDR4 8Gb (1G×8)',unit:'USD/chip',data:pricesDram8}
@@ -432,7 +432,7 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
   <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','산업부 · 2026년 10월 수출입 동향','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이']}/>
  </div>
  <div className="panel">
-  <div className="panel-head"><div><h3>NAND 제품별 월간 계약가격 추이</h3><p className="muted">제품별 단위가 달라 각 시계열의 최초 공개월을 100으로 환산한 가격지수</p></div><Pill tone="blue">NAND 통합 그래프</Pill></div>
+  <div className="panel-head"><div><h3>NAND 월별 가격</h3><p className="muted">제품별 단위가 달라 각 시계열의 최초 공개월을 100으로 환산한 가격지수</p></div><Pill tone="blue">NAND 통합 그래프</Pill></div>
   <MultiLineChart label="NAND monthly contract price index: MLC 128Gb, TLC 512Gb and TLC 1Tb" height={235} zeroBaseline={false} normalizeToFirst series={[
    {name:'MLC 128Gb (USD/chip)',unit:'USD/chip',data:pricesNand},
    {name:'TLC 512Gb (USD/wafer)',unit:'USD/wafer',data:pricesNandTlc512},
@@ -442,7 +442,7 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
   <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이','TrendForce · NAND Flash Wafer Contract Price']}/>
  </div>
  <div className="panel">
-  <div className="panel-head"><div><h3>월별 제품 가격 원자료</h3><p className="muted">원화 환산 실제 가격 · 전월 대비 변화율 · 미공개 월은 공란</p></div></div>
+  <div className="panel-head"><div><h3>월별 가격 데이터</h3><p className="muted">원화 환산 실제 가격 · 전월 대비 변화율 · 미공개 월은 공란</p></div></div>
   <Table headers={['월','DDR5 16Gb (원/칩)','DDR4 8Gb (원/칩)','MLC 128Gb (원/칩)','TLC 512Gb (원/wafer)','TLC 1Tb (원/wafer)']} rows={monthlyPeriods.map(period=>[
    period,
    <>{valueAt(pricesDdr5_16,period)} ({priceChangeCell(pricesDdr5_16,period,'rate')})</>,
@@ -455,7 +455,7 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
   <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이','산업부 · 2026년 10월 ICT 수출입 동향','산업부 · 2026년 10월 수출입 동향']}/>
  </div>
  <div className="panel">
-  <div className="panel-head"><div><h3>추가 가능한 월별 가격 데이터 · 누락 점검</h3><p className="muted">공개 빈도와 실제 계약가격 공개 여부를 구분했습니다.</p></div></div>
+  <div className="panel-head"><div><h3>가격 데이터 점검</h3><p className="muted">공개 빈도와 실제 계약가격 공개 여부를 구분했습니다.</p></div></div>
   <Table headers={['제품군','월별 가격 데이터','공개 접근성·주기','시트 반영 원칙']} rows={[
    ['DDR4 8Gb / DDR5 16Gb','반영 완료','월별 계약가격 · 2025.10~2026.10','DRAM 통합 그래프'],
    ['DDR4 16Gb / DDR5 8Gb','월별 공개 자료 일부 확인','제품별 과거 월간 계약가 전체 시계열 접근 제한','검증된 월별 값 확보 후 추가'],
@@ -482,11 +482,11 @@ function Demand(){
  const aiDemandScore=Math.round(demandItems.reduce((sum,item)=>sum+item.score,0)/demandItems.length);
  return <>
  <Title eyebrow="03 / COMPUTE DEMAND" title="AI 수요" desc="AI 서버용 wafer·bit 수요와 서버당 탑재량의 연도별 변화를 비교합니다."/>
- <div className="panel"><h3>AI 서버용 DRAM wafer 수요 추이 · 2024~2029</h3><p className="muted">단위: 천 장/월 · 타점 선택 시 이전 연도 대비 변화 표시</p><MultiLineChart waferDemand label="AI server DRAM wafer demand: Training and Inference" series={[{name:"Training (학습)",unit:"천 장/월",data:[{year:"2024",value:180},{year:"2025",value:360},{year:"2026",value:500},{year:"2027",value:620},{year:"2028",value:720},{year:"2029",value:800}]},{name:"Inference (추론)",unit:"천 장/월",data:[{year:"2024",value:90},{year:"2025",value:180},{year:"2026",value:280},{year:"2027",value:420},{year:"2028",value:570},{year:"2029",value:700}]}]}/><Notice>SUMCO의 복수 조사기관 기반 전망치이며 확정 실적이 아닙니다.</Notice><Sources items={["SUMCO · 4Q-2025 Results, p.13 (2026-02-10)"]}/></div>
- <div className="panel"><h3>AI 서버용 NAND wafer 수요 추이 · 2024~2029</h3><p className="muted">단위: 천 장/월 · 타점 선택 시 이전 연도 대비 변화 표시</p><MultiLineChart waferDemand label="AI server NAND wafer demand: Training and Inference" series={[{name:"Training (학습)",unit:"천 장/월",data:[{year:"2024",value:20},{year:"2025",value:25},{year:"2026",value:29},{year:"2027",value:30},{year:"2028",value:29},{year:"2029",value:29}]},{name:"Inference (추론)",unit:"천 장/월",data:[{year:"2024",value:72},{year:"2025",value:98},{year:"2026",value:128},{year:"2027",value:155},{year:"2028",value:176},{year:"2029",value:197}]}]}/><Notice>SUMCO의 복수 조사기관 기반 전망치이며 확정 실적이 아닙니다.</Notice><Sources items={["SUMCO · 4Q-2025 Results, p.14 (2026-02-10)"]}/></div>
+ <div className="panel"><h3>AI 서버 DRAM Wafer 수요</h3><p className="muted">단위: 천 장/월 · 타점 선택 시 이전 연도 대비 변화 표시</p><MultiLineChart waferDemand label="AI server DRAM wafer demand: Training and Inference" series={[{name:"Training (학습)",unit:"천 장/월",data:[{year:"2024",value:180},{year:"2025",value:360},{year:"2026",value:500},{year:"2027",value:620},{year:"2028",value:720},{year:"2029",value:800}]},{name:"Inference (추론)",unit:"천 장/월",data:[{year:"2024",value:90},{year:"2025",value:180},{year:"2026",value:280},{year:"2027",value:420},{year:"2028",value:570},{year:"2029",value:700}]}]}/><Notice>SUMCO의 복수 조사기관 기반 전망치이며 확정 실적이 아닙니다.</Notice><Sources items={["SUMCO · 4Q-2025 Results, p.13 (2026-02-10)"]}/></div>
+ <div className="panel"><h3>AI 서버 NAND Wafer 수요</h3><p className="muted">단위: 천 장/월 · 타점 선택 시 이전 연도 대비 변화 표시</p><MultiLineChart waferDemand label="AI server NAND wafer demand: Training and Inference" series={[{name:"Training (학습)",unit:"천 장/월",data:[{year:"2024",value:20},{year:"2025",value:25},{year:"2026",value:29},{year:"2027",value:30},{year:"2028",value:29},{year:"2029",value:29}]},{name:"Inference (추론)",unit:"천 장/월",data:[{year:"2024",value:72},{year:"2025",value:98},{year:"2026",value:128},{year:"2027",value:155},{year:"2028",value:176},{year:"2029",value:197}]}]}/><Notice>SUMCO의 복수 조사기관 기반 전망치이며 확정 실적이 아닙니다.</Notice><Sources items={["SUMCO · 4Q-2025 Results, p.14 (2026-02-10)"]}/></div>
 
  <div className="panel">
-  <div className="panel-head"><div><h3>AI 수요 정량 평가</h3><p>AI 서버 출하와 서버·스토리지 메모리 bit 수요의 공개 전망만 반영합니다.</p></div><Pill tone="blue">수요 전용</Pill></div>
+  <div className="panel-head"><div><h3>AI 수요 점수</h3><p>AI 서버 출하와 서버·스토리지 메모리 bit 수요의 공개 전망만 반영합니다.</p></div><Pill tone="blue">수요 전용</Pill></div>
   <div className="stats-grid three">
    <Stat label="AI 수요 모멘텀" value={aiDemandScore+" / 100"} sub="AI 서버 출하 · Server DRAM bit · Enterprise SSD bit"/>
    <Stat label="AI 서버 출하 전망" value={"+"+aiServerShipmentGrowth+"%"} sub="2026년 공개 전망"/>
@@ -496,17 +496,17 @@ function Demand(){
   <Notice>성장 점수는 중립 50점 + 성장률×0.65로 0~100점에 환산합니다. 세 지표는 공개 기관 전망치이며 실제 출하 실적이 아닙니다. Enterprise SSD는 전체 NAND 수요의 부분집합이므로 DRAM bit 수요와 물량을 합산하지 않고 성장 신호로만 사용합니다. 이 점수는 산업 비교용 proxy이며 통계적으로 검증된 예측모형은 아닙니다.</Notice>
   <Sources items={["SUMCO · 4Q-2025 Results, pp.13-14 (2026-02-10)","미래에셋증권 · SK하이닉스 산업분석 (2026-10-06), 표 5","TrendForce · 2026년 AI 서버 출하 전망 (2026-08-03)"]}/>
  </div>
- <div className="panel"><h3>글로벌 DRAM bit 수요 전망</h3><p className="muted">증권사 산업 전망에 수록된 시장 전체 DRAM 수요 · 단위: 십억 Gb</p><MultiLineChart label="Global DRAM bit demand: Total and Server" series={[{name:"Total DRAM",unit:"십억 Gb",data:[{year:"2026E",value:391},{year:"2027E",value:489},{year:"2028E",value:614}]},{name:"Server DRAM",unit:"십억 Gb",data:[{year:"2026E",value:164},{year:"2027E",value:216},{year:"2028E",value:269}]}]}/><Notice>Server DRAM은 전체 DRAM에 포함되므로 합산하지 않습니다.</Notice><Sources items={["미래에셋증권 · SK하이닉스 산업분석 (2026-10-06), 표 5"]}/></div>
- <div className="panel"><h3>글로벌 NAND bit 수요 전망</h3><p className="muted">시장 전체 NAND 수요와 그 안에 포함되는 Enterprise SSD 수요 · 단위: 십억 Gb · 1GB=8Gb 환산</p><MultiLineChart label="Global NAND bit demand: Total and Enterprise SSD" series={[{name:"Total NAND",unit:"십억 Gb",data:[{year:"2020",value:3249.6},{year:"2021",value:4539.2},{year:"2022",value:5411.2},{year:"2023",value:6013.6},{year:"2024",value:6969.6},{year:"2025",value:8064.0},{year:"2026E",value:9590.4},{year:"2027E",value:11866.4},{year:"2028E",value:14385.6}]},{name:"Enterprise SSD",unit:"십억 Gb",data:[{year:"2020",value:596.8},{year:"2021",value:892.8},{year:"2022",value:1284.0},{year:"2023",value:1102.4},{year:"2024",value:1667.2},{year:"2025",value:2376.0},{year:"2026E",value:3927.2},{year:"2027E",value:5576.8},{year:"2028E",value:7491.2}]}]}/><Notice>Enterprise SSD는 전체 NAND에 포함되므로 합산하지 않습니다. 원자료의 십억 GB를 8배해 십억 Gb로 변환했습니다. 2026~2028년은 2026년 4월 발표 당시 전망치이며, 2026년 11월 Kioxia의 최신 코멘트는 2026년 bit 수요 성장률 high-teens, 2027년 low-20% 수준으로 제시하고 있어 절대량 전망과 구분해 해석해야 합니다.</Notice><Sources items={["미래에셋증권 · 반도체 NAND 수요 전망 (2026-04-13), 표 4"]}/></div>
- <div className="panel"><h3>AI 서버당 메모리 탑재량 전망</h3><p className="muted">서버 한 대에 탑재되는 평균 용량 전망 · 단위: TB/server</p><MultiLineChart label="DRAM capacity per AI server: Training and Inference" series={[{name:"Training (학습)",unit:"TB/server",data:[{year:"2024",value:8.3},{year:"2025",value:12.3},{year:"2026",value:14.7},{year:"2027",value:17.1},{year:"2028",value:18.9},{year:"2029",value:20.0}]},{name:"Inference (추론)",unit:"TB/server",data:[{year:"2024",value:2.3},{year:"2025",value:3.3},{year:"2026",value:4.3},{year:"2027",value:5.3},{year:"2028",value:6.2},{year:"2029",value:6.6}]}]}/><Notice>서버 출하량과 구분되는 서버 1대당 평균 DRAM 탑재량 전망입니다.</Notice><Sources items={["JPX · Wafer Demand Forecast for Leading-Edge DRAM in AI Servers (2026-02-09)"]}/></div>
- <div className="panel"><h3>기관 전망 핵심 요약</h3><Table headers={["기관·발표일","수요 전망","핵심 내용"]} rows={[
+ <div className="panel"><h3>글로벌 DRAM 수요</h3><p className="muted">증권사 산업 전망에 수록된 시장 전체 DRAM 수요 · 단위: 십억 Gb</p><MultiLineChart label="Global DRAM bit demand: Total and Server" series={[{name:"Total DRAM",unit:"십억 Gb",data:[{year:"2026E",value:391},{year:"2027E",value:489},{year:"2028E",value:614}]},{name:"Server DRAM",unit:"십억 Gb",data:[{year:"2026E",value:164},{year:"2027E",value:216},{year:"2028E",value:269}]}]}/><Notice>Server DRAM은 전체 DRAM에 포함되므로 합산하지 않습니다.</Notice><Sources items={["미래에셋증권 · SK하이닉스 산업분석 (2026-10-06), 표 5"]}/></div>
+ <div className="panel"><h3>글로벌 NAND 수요</h3><p className="muted">시장 전체 NAND 수요와 그 안에 포함되는 Enterprise SSD 수요 · 단위: 십억 Gb · 1GB=8Gb 환산</p><MultiLineChart label="Global NAND bit demand: Total and Enterprise SSD" series={[{name:"Total NAND",unit:"십억 Gb",data:[{year:"2020",value:3249.6},{year:"2021",value:4539.2},{year:"2022",value:5411.2},{year:"2023",value:6013.6},{year:"2024",value:6969.6},{year:"2025",value:8064.0},{year:"2026E",value:9590.4},{year:"2027E",value:11866.4},{year:"2028E",value:14385.6}]},{name:"Enterprise SSD",unit:"십억 Gb",data:[{year:"2020",value:596.8},{year:"2021",value:892.8},{year:"2022",value:1284.0},{year:"2023",value:1102.4},{year:"2024",value:1667.2},{year:"2025",value:2376.0},{year:"2026E",value:3927.2},{year:"2027E",value:5576.8},{year:"2028E",value:7491.2}]}]}/><Notice>Enterprise SSD는 전체 NAND에 포함되므로 합산하지 않습니다. 원자료의 십억 GB를 8배해 십억 Gb로 변환했습니다. 2026~2028년은 2026년 4월 발표 당시 전망치이며, 2026년 11월 Kioxia의 최신 코멘트는 2026년 bit 수요 성장률 high-teens, 2027년 low-20% 수준으로 제시하고 있어 절대량 전망과 구분해 해석해야 합니다.</Notice><Sources items={["미래에셋증권 · 반도체 NAND 수요 전망 (2026-04-13), 표 4"]}/></div>
+ <div className="panel"><h3>AI 서버당 메모리 용량</h3><p className="muted">서버 한 대에 탑재되는 평균 용량 전망 · 단위: TB/server</p><MultiLineChart label="DRAM capacity per AI server: Training and Inference" series={[{name:"Training (학습)",unit:"TB/server",data:[{year:"2024",value:8.3},{year:"2025",value:12.3},{year:"2026",value:14.7},{year:"2027",value:17.1},{year:"2028",value:18.9},{year:"2029",value:20.0}]},{name:"Inference (추론)",unit:"TB/server",data:[{year:"2024",value:2.3},{year:"2025",value:3.3},{year:"2026",value:4.3},{year:"2027",value:5.3},{year:"2028",value:6.2},{year:"2029",value:6.6}]}]}/><Notice>서버 출하량과 구분되는 서버 1대당 평균 DRAM 탑재량 전망입니다.</Notice><Sources items={["JPX · Wafer Demand Forecast for Leading-Edge DRAM in AI Servers (2026-02-09)"]}/></div>
+ <div className="panel"><h3>기관별 수요 전망</h3><Table headers={["기관·발표일","수요 전망","핵심 내용"]} rows={[
  ["TrendForce · 2026.11.16",<>2027년 AI 서버 출하량 약 <span className="tone-up">+30%</span></>,"2027년 출하 강세, 2028년 성장 둔화 전망. ASIC 출하량은 2027년 GPU를 추월할 것으로 전망"],
  ["TrendForce · 2026.07.30","2027년 DRAM 수급 타이트","HBM 생산능력 배분과 AI 서버 수요로 DRAM bit 공급 증가가 수요를 따라가기 어렵다고 분석"],
  ["TrendForce · 2026.11.20~25","NAND 수요 전망 하향 조정","중국 CSP의 enterprise SSD 주문 축소로 공급과잉 시점이 앞당겨질 수 있음. DRAM은 공급 부족이 이어지지만 구매자 신중론과 가격 상승폭 둔화 가능성"],
  ["Gartner · 2026.08.24","2026년 메모리 매출 $837B, 2027년 $1.08T","AI 데이터센터와 메모리 가격 상승이 시장 매출 성장을 견인. 매출 전망이며 bit 수요와는 구분"],
  ["TrendForce · 2026.09.29","2027년 HBM 공급 제약 지속","HBM4 비중 증가와 공급 제약으로 2027년 HBM blended ASP 상승 전망"]
  ]}/><Notice>기관별 전망은 발표 시점과 정의가 다릅니다. 매출액·출하량·bit 수요·wafer 투입량을 동일 지표처럼 비교하지 않습니다. NAND는 DRAM과 달리 2027년 공급 증가에 따른 수급 완화 가능성이 제기되고 있습니다.</Notice></div>
- <div className="panel"><h3>현재 수요 판단</h3><Table headers={["제품","기관 전망의 방향","판단"]} rows={[
+ <div className="panel"><h3>메모리 수요 진단</h3><Table headers={["제품","기관 전망의 방향","판단"]} rows={[
  ["HBM","AI accelerator 세대 전환과 HBM 탑재량 증가, 2027년까지 공급 제약","수요 강세·공급 제약 지속"],
  ["Server DRAM","AI 서버 출하 증가와 서버당 DRAM 용량 상승","bit 수요 성장 강세"],
  ["Enterprise SSD / NAND","Inference·RAG·KV cache 저장 수요 증가","수요 성장 지속, 2027년 공급 확대 변수"],
@@ -539,7 +539,7 @@ function NasdaqTop10Panel(){ const [selected,setSelected]=useState('전체');
  const y=(v:number)=>top+(max-v)/max*(chartH-top-bottom);
  const fmt=(v:number)=>'$'+(v>=1000?(v/1000).toFixed(2)+'T':v.toFixed(0)+'B');
  return <div className="panel" style={{marginBottom:18}}>
-  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><div><h3 style={{marginBottom:4}}>빅테크 시가총액 분기별 추이</h3><p className="muted" style={{margin:0}}>2023 Q1~2026 Q2 · 분기 말 기준 · USD · 확인 가능한 공시/시장 스냅샷</p></div><Pill tone="blue">분기별 꺾은선</Pill></div>
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><div><h3 style={{marginBottom:4}}>빅테크 시가총액 추이</h3><p className="muted" style={{margin:0}}>2023 Q1~2026 Q2 · 분기 말 기준 · USD · 확인 가능한 공시/시장 스냅샷</p></div><Pill tone="blue">분기별 꺾은선</Pill></div>
   <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',margin:'16px 0 10px'}}>
    <label className="muted" style={{fontSize:12}}>기업 선택</label>
    <select value={selected} onChange={e=>setSelected(e.target.value)} style={{background:'var(--panel-2)',color:'var(--text)',border:'1px solid var(--line)',borderRadius:8,padding:'7px 10px'}}><option value="전체">전체 기업</option>{series.map(s=><option key={s.company} value={s.company}>{s.company} ({s.ticker})</option>)}</select>
@@ -561,26 +561,26 @@ function NasdaqTop10Panel(){ const [selected,setSelected]=useState('전체');
 }
 function Capex(){return <>
  <Title eyebrow="04 / HYPERSCALER INVESTMENT" title="빅테크 CAPEX" desc="하이퍼스케일러의 공개 설비투자와 TSMC·NVIDIA 매출 추이를 비교합니다. 회사별 FY/CY와 CAPEX 정의 차이를 구분합니다."/>
- <div className="panel"><h3>최근 분기 CAPEX 규모 참고 · 공시 정의 상이</h3><p className="muted">2026년 7~9월에 해당하는 최신 공개 분기 기준. Microsoft FY27 Q1은 2026년 7~9월이며, 나머지는 CY26 Q3입니다. 회사별 CAPEX 정의가 달라 직접적인 투자 강도 순위가 아닌 규모 참고용입니다.</p><Table headers={['기업','기간','분기 CAPEX','비교 기준']} rows={[
+ <div className="panel"><h3>빅테크 분기 CAPEX</h3><p className="muted">2026년 7~9월에 해당하는 최신 공개 분기 기준. Microsoft FY27 Q1은 2026년 7~9월이며, 나머지는 CY26 Q3입니다. 회사별 CAPEX 정의가 달라 직접적인 투자 강도 순위가 아닌 규모 참고용입니다.</p><Table headers={['기업','기간','분기 CAPEX','비교 기준']} rows={[
   ['Amazon','3Q26','$77.259B','Gross PPE purchases'],
   ['Alphabet','3Q26','$51.4B','PPE purchases'],
   ['Microsoft','FY27 Q1','$45.2B','CAPEX incl. finance leases'],
   ['Meta','3Q26','$34.91B','CAPEX incl. finance lease principal']
  ]}/><Sources items={['Amazon · 3Q26 실적','Alphabet · 3Q26 실적발표 콜','Microsoft · FY2027 Q1 실적발표 콜','Meta · 3Q26 SEC 10-Q']}/></div>
- <div className="panel"><h3>최근 연간 CAPEX 규모 참고 · 회계연도·정의 상이</h3><Table headers={['기업','회계기간','CAPEX','정의']} rows={[
+ <div className="panel"><h3>빅테크 연간 CAPEX</h3><Table headers={['기업','회계기간','CAPEX','정의']} rows={[
   ['Amazon','CY2025','$128.32B','Gross PPE purchases'],
   ['Alphabet','CY2025','$91.4B','PPE purchases'],
   ['Meta','CY2025','$69.69B','PPE purchases; finance lease principal 별도'],
   ['Microsoft','FY2025','$64.55B','Additions to PPE']
  ]}/><Sources items={['Microsoft · FY2026 Annual Report','Alphabet · 3Q26 SEC 10-Q','Amazon · 3Q26 실적','Meta · 3Q26 SEC 10-Q']}/></div>
  <div className="panel">
-  <div className="panel-head"><div><h3>TSMC · NVIDIA 매출 비교</h3><p className="muted">동일 그래프에서 기업별 추이 비교 · 단위 USD bn</p></div><Pill tone="blue">통합 그래프</Pill></div>
-  <h4>연간 매출 · TSMC CY / NVIDIA FY</h4>
+  <div className="panel-head"><div><h3>TSMC·NVIDIA 매출</h3><p className="muted">동일 그래프에서 기업별 추이 비교 · 단위 USD bn</p></div><Pill tone="blue">통합 그래프</Pill></div>
+  <h4>연간 매출 비교</h4>
   <MultiLineChart label="TSMC and NVIDIA annual revenue USD billions" height={245} series={[
    {name:"TSMC · CY",unit:"USD bn",data:tsmcAnnual},
    {name:"NVIDIA · FY",unit:"USD bn",data:nvidiaAnnual}
   ]}/>
-  <h4 style={{marginTop:18}}>최근 분기 매출 · 2026년</h4>
+  <h4 style={{marginTop:18}}>분기 매출 비교</h4>
   <MultiLineChart label="TSMC and NVIDIA quarterly revenue USD billions" height={245} series={[
    {name:"TSMC · CY2026",unit:"USD bn",data:[{year:"Q1",value:35.9},{year:"Q2",value:44.6},{year:"Q3",value:46.72}]},
    {name:"NVIDIA · FY2027",unit:"USD bn",data:nvidiaQuarterly.map((p,i)=>({year:"Q"+(i+1),value:p.value}))}
@@ -648,7 +648,7 @@ function MemoryThreeChart(){
  const skSeries=[...skAnnual,{year:'2026 YTD',revenue:sum(skQuarterly,'revenue'),op:sum(skQuarterly,'op'),periodLabel:'2026 YTD · 1Q~3Q'}];
  const micronSeries=[...micronAnnual,{year:'FY2026',revenue:sum(micronQuarterly,'revenue'),op:sum(micronQuarterly,'op'),periodLabel:'FY2026 · FQ1~FQ4'}];
  const series:MemoryFinancialSeries[]=[{name:'삼성전자',data:samsungSeries,color:'#2563eb',currency:'KRW'},{name:'SK하이닉스',data:skSeries,color:'#0f9f6e',currency:'KRW'},{name:'Micron',data:micronSeries,color:'#d97706',currency:'USD'}];
- return <MemoryComparePanel title="메모리 3사 10년 실적 비교 · 최신 누계 포함" subtitle="2016~2025 연간 actual과 최신 공시 분기 누계 · X축 줌 슬라이더 · 매출/영업이익 전환 · 타점 선택" series={series}/>;
+ return <MemoryComparePanel title="메모리 3사 실적 추이" subtitle="2016~2025 연간 actual과 최신 공시 분기 누계 · X축 줌 슬라이더 · 매출/영업이익 전환 · 타점 선택" series={series}/>;
 }
 function MemoryThreeForecastChart(){
  const sum=(rows:{revenue:number;op:number}[],key:'revenue'|'op')=>rows.reduce((v,row)=>v+row[key],0);
@@ -694,15 +694,15 @@ function MemoryThreeForecastChart(){
   {name:'Micron',data:mu,color:'#d97706',currency:'USD'}
  ];
  series[0].name='삼성전자';series[1].name='SK하이닉스';
- return <><MemoryComparePanel title="메모리 3사 향후 5년 실적 전망 · 증권사 추정 범위" subtitle="2027~2029 공개 리포트·컨센서스 수치 · 음영은 복수 추정치의 최소~최대 · 2030~2031은 장기 시나리오(범위 미공개)" series={series} forecast/><div className="chart-hint">음영은 동일 회계연도·동일 지표의 공개 추정치 최저~최고입니다. 삼성전자 2027년 매출·영업이익은 공개 리포트 간 범위, 2028년은 삼성증권 단일 추정치입니다. SK하이닉스 2027년은 DS투자증권·하나증권·LS증권 추정치 범위, 2028년은 LS증권 단일 추정치이며 2029년 영업이익은 DS투자증권 단일 추정치입니다. Micron은 FY2027~FY2028 매출에 S&P Global Market Intelligence 기반 애널리스트 최저~최고 범위를 반영했습니다. 영업이익은 Visible Alpha의 매출총이익률과 영업비용을 이용한 산출 근사치이며 직접 컨센서스가 아닙니다. 자료가 없는 지표는 임의 보간하지 않습니다. 2030~2031은 증권사 전망 범위를 확인하지 못해 장기 시나리오로 별도 표시합니다.</div><div className="source-list"><b>전망 출처</b><ul><li>삼성전자: 삼성증권(2026.10.08), 미래에셋증권(2026.10.30), 하나증권(2026.10.30·11.23), 삼성증권(2026.11.13)</li><li>SK하이닉스: DS투자증권(2026.11.10), LS증권(2026.11.16), 하나증권(2026.11.23)</li><li>Micron: S&P Global Market Intelligence 애널리스트 추정치(2026.11.18, Stock Analysis 공개 집계)</li></ul></div></>;
+ return <><MemoryComparePanel title="메모리 3사 실적 전망 · 증권사 추정 범위" subtitle="2027~2029 공개 리포트·컨센서스 수치 · 음영은 복수 추정치의 최소~최대 · 2030~2031은 장기 시나리오(범위 미공개)" series={series} forecast/><div className="chart-hint">음영은 동일 회계연도·동일 지표의 공개 추정치 최저~최고입니다. 삼성전자 2027년 매출·영업이익은 공개 리포트 간 범위, 2028년은 삼성증권 단일 추정치입니다. SK하이닉스 2027년은 DS투자증권·하나증권·LS증권 추정치 범위, 2028년은 LS증권 단일 추정치이며 2029년 영업이익은 DS투자증권 단일 추정치입니다. Micron은 FY2027~FY2028 매출에 S&P Global Market Intelligence 기반 애널리스트 최저~최고 범위를 반영했습니다. 영업이익은 Visible Alpha의 매출총이익률과 영업비용을 이용한 산출 근사치이며 직접 컨센서스가 아닙니다. 자료가 없는 지표는 임의 보간하지 않습니다. 2030~2031은 증권사 전망 범위를 확인하지 못해 장기 시나리오로 별도 표시합니다.</div><div className="source-list"><b>전망 출처</b><ul><li>삼성전자: 삼성증권(2026.10.08), 미래에셋증권(2026.10.30), 하나증권(2026.10.30·11.23), 삼성증권(2026.11.13)</li><li>SK하이닉스: DS투자증권(2026.11.10), LS증권(2026.11.16), 하나증권(2026.11.23)</li><li>Micron: S&P Global Market Intelligence 애널리스트 추정치(2026.11.18, Stock Analysis 공개 집계)</li></ul></div></>;
 }
 function Companies(){return <>
  <Title eyebrow="05 / COMPANY FINANCIALS" title="주요 반도체 기업 실적" desc="메모리 3사의 2016~2025 연간 실적에 각 사의 최신 공시 분기까지 누적한 실적을 추가해 비교합니다. 매출·영업이익 전환 및 타점별 수치 확인이 가능합니다."/>
  <MemoryThreeChart/>
  <MemoryThreeForecastChart/>
- <div className="panel"><h3>향후 5년 전망 산정 기준</h3><Notice>음영은 공개 리포트·시장 데이터에 실제 기재된 최소~최대 범위이며, 여러 기관의 추정치가 존재하는 연도만 표시합니다. 2029~2031은 공신력 있는 비교 가능 범위를 확인하지 못해 기존 장기 시나리오 선만 표시하고 음영은 넣지 않았습니다. Micron FY2027~FY2028 매출은 S&P Global 기반 컨센서스 범위로 음영 표시합니다. 영업이익은 Visible Alpha의 매출총이익률·영업비용으로 산출한 근사치이며 영업이익 범위는 공개 확인되지 않아 음영을 표시하지 않습니다. 삼성전자·SK하이닉스·Micron의 회계연도와 추정 기준은 서로 다를 수 있습니다.</Notice>
+ <div className="panel"><h3>실적 전망 근거</h3><Notice>음영은 공개 리포트·시장 데이터에 실제 기재된 최소~최대 범위이며, 여러 기관의 추정치가 존재하는 연도만 표시합니다. 2029~2031은 공신력 있는 비교 가능 범위를 확인하지 못해 기존 장기 시나리오 선만 표시하고 음영은 넣지 않았습니다. Micron FY2027~FY2028 매출은 S&P Global 기반 컨센서스 범위로 음영 표시합니다. 영업이익은 Visible Alpha의 매출총이익률·영업비용으로 산출한 근사치이며 영업이익 범위는 공개 확인되지 않아 음영을 표시하지 않습니다. 삼성전자·SK하이닉스·Micron의 회계연도와 추정 기준은 서로 다를 수 있습니다.</Notice>
  <Sources items={['Mirae Asset Securities · Samsung Electronics · 2026-10-30','Samsung Securities · Samsung Electronics · 2026-10-08','Mirae Asset Securities · SK hynix · 2026-11','S&P Global Market Intelligence · Micron consensus estimates · 2026-11-18']}/></div>
- <div className="panel"><h3>최근 분기 실적 · 출처</h3><Sources items={['Samsung Electronics · 1Q26 실적','Samsung Electronics · 2Q26 실적','Samsung Electronics · 3Q26 실적','SK hynix · 1Q26 실적','SK hynix · 2Q26 실적','SK hynix · 3Q26 실적','Micron · FY2026 Q1 실적','Micron · FY2026 Q2 실적','Micron · FY2026 Q4 및 연간 실적']}/></div>
+ <div className="panel"><h3>분기 실적 출처</h3><Sources items={['Samsung Electronics · 1Q26 실적','Samsung Electronics · 2Q26 실적','Samsung Electronics · 3Q26 실적','SK hynix · 1Q26 실적','SK hynix · 2Q26 실적','SK hynix · 3Q26 실적','Micron · FY2026 Q1 실적','Micron · FY2026 Q2 실적','Micron · FY2026 Q4 및 연간 실적']}/></div>
 
  <Cycles/>
  </>}
@@ -715,7 +715,7 @@ function Cycles(){
  return <>
  <Title eyebrow="05 / LONG-TERM HISTORY" title="장기 반도체 사이클" desc="글로벌 반도체 전체 시장과 메모리 시장의 연간 매출을 원화(조 원)로 환산해 하나의 축에서 비교합니다. 실적·추정·전망은 출처별로 구분합니다."/>
  <div className="panel">
-  <div className="panel-head"><div><h3>글로벌 반도체·메모리 시장 매출 통합 추이</h3><p className="muted">원화 조 원 · 2026.11.30 기준 1 USD = 1,338.65원 · 연간 3개 꺾은선 비교</p></div><Pill tone="blue">통합 그래프</Pill></div>
+  <div className="panel-head"><div><h3>글로벌 반도체·메모리 시장</h3><p className="muted">원화 조 원 · 2026.11.30 기준 1 USD = 1,338.65원 · 연간 3개 꺾은선 비교</p></div><Pill tone="blue">통합 그래프</Pill></div>
   <MultiLineChart label="글로벌 반도체 및 메모리 시장 연간 매출 원화 조 원" height={245} series={[
    {name:'글로벌 반도체 · SIA actual',unit:'조 원',data:globalActual},
    {name:'글로벌 반도체 · Gartner estimate/forecast',unit:'조 원',data:globalOutlook},
@@ -725,7 +725,7 @@ function Cycles(){
   <Notice>2025년 글로벌 반도체 매출은 SIA 실적 791.7십억 달러와 Gartner 추정 809.0십억 달러가 서로 다른 출처·시점의 수치입니다. 두 값을 하나로 합치지 않고 별도 선·열로 표시합니다. 메모리 시장은 Gartner 추정·전망 계열이며, 전체 반도체 시장과 중복 합산하지 않습니다. 2026~2027년은 전망치로 실제 실적이 아닙니다. 모든 그래프 값은 2026년 11월 30일 기준 환율 1달러=1,338.65원으로 일괄 환산한 조 원이며, 과거 각 연도 당시의 환율을 적용한 원화 실적은 아닙니다.</Notice>
   <Sources items={['SIA · 2025년 연간 글로벌 반도체 매출','Gartner · 2026년 반도체 시장 공개 전망']}/>
  </div>
- <div className="panel"><div className="panel-head"><div><h3>공급 측 공개 전망</h3><p>회사 내부 생산계획이 아닌 공개 시장조사기관의 산업 전망</p></div><Pill tone="blue">공개 전망</Pill></div>
+ <div className="panel"><div className="panel-head"><div><h3>반도체 공급 전망</h3><p>회사 내부 생산계획이 아닌 공개 시장조사기관의 산업 전망</p></div><Pill tone="blue">공개 전망</Pill></div>
   <Table headers={['시장','공개 전망','사이클 해석']} rows={[
    ['DRAM','2026년 수급 부족 추정, 2027년에도 공급 증가가 수요를 따라가지 못할 가능성','단기 공급 제약 신호'],
    ['Server DRAM + HBM','TrendForce 2027년 bit 공급 약 27% 증가 전망','증설·공정전환이 중기 공급을 늘리는 요인'],
@@ -841,7 +841,7 @@ function Market(){
  return <><Title eyebrow="08 / GLOBAL MARKET PULSE" title="글로벌 금융시장 & 산업별 강세 지도" desc="미국 주요 지수·빅테크·산업별 대표 종목·국채 금리를 한 화면에서 확인합니다. 초록은 상승, 빨강은 하락이며 모든 주가 수치는 전일 종가 기준 등락률입니다."/>
  <NasdaqTop10Panel/>
  <section className="panel market-panel" style={{marginBottom:12}}>
-  <div className="panel-head"><div><h3>Nasdaq-100 투자 후보 TOP 5</h3><p>가치평가 · AI 수요 · 이익 성장성 · 리스크를 고려한 정성적 검토 순위</p></div><span className="pill blue">2026.11.25 기준</span></div>
+  <div className="panel-head"><div><h3>투자 후보 TOP 5</h3><p>가치평가 · AI 수요 · 이익 성장성 · 리스크를 고려한 정성적 검토 순위</p></div><span className="pill blue">2026.11.25 기준</span></div>
   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))",gap:8}}>
    {[
     {rank:1,ticker:"GOOGL",name:"Alphabet",reason:"검색·광고의 안정적 현금창출력에 클라우드·AI 성장성 결합",risk:"반독점·AI CAPEX"},
@@ -866,13 +866,13 @@ function Market(){
  <div className="market-heatmap">{sectorData.map(g=><button key={g.name} className={'heat-card tone-'+tone(g.avg)} onClick={()=>setExpanded(expanded===g.name?null:g.name)}><span>{g.name}</span><strong>{pct(g.avg)}</strong><small>5일 {pct(g.avg5d)} · {g.ticker} · {g.coverage}/{g.symbols.length}</small><em>{g.avg==null?'데이터 미확보':g.avg>=1?'강한 강세':g.avg>0?'강세':g.avg<=-1?'강한 약세':g.avg<0?'약세':'보합'}</em></button>)}</div>
  {expanded&&(()=>{const g=sectorData.find(x=>x.name===expanded);if(!g)return null;return <div className="market-detail"><div className="market-detail-head"><b>{g.name} 대표 종목</b><span>ETF {g.ticker} {g.etf?pct(g.etf.change):'—'}</span></div><div className="market-stock-list">{g.symbols.map(s=>{const q=quotes[s];return <div key={s}><b>{s}</b><span>{q?fmt(q.price):'—'}</span><strong className={'market-pct tone-'+tone(q?.change)}>{q?pct(q.change):'미확보'}</strong></div>})}</div><small>{g.desc} · 카드를 다시 누르면 접힙니다.</small></div>})()}
  </section>
- <section className="panel market-panel"><div className="panel-head"><div><h3>미국 빅테크 · AI 핵심 종목</h3><p>시가총액 상위 기술기업과 AI 인프라 대표 종목</p></div><span className="pill">USD · 등락률</span></div><div className="market-stock-grid">{['NVDA','MSFT','GOOGL','AMZN','META','AAPL','AVGO','TSLA'].map(s=>{const q=quotes[s];return <div className={'market-stock-card tone-'+tone(q?.change)} key={s}><b>{s}</b><span>{q?fmt(q.price):'—'}</span><div className="market-stock-changes"><div><strong>{q?pct(q.change):'미확보'}</strong><small>전일 대비</small></div><div><strong>{q&&q.change5d!=null?pct(q.change5d):'—'}</strong><small>5일 대비</small></div></div></div>})}</div></section>
+ <section className="panel market-panel"><div className="panel-head"><div><h3>미국 빅테크·AI 주가</h3><p>시가총액 상위 기술기업과 AI 인프라 대표 종목</p></div><span className="pill">USD · 등락률</span></div><div className="market-stock-grid">{['NVDA','MSFT','GOOGL','AMZN','META','AAPL','AVGO','TSLA'].map(s=>{const q=quotes[s];return <div className={'market-stock-card tone-'+tone(q?.change)} key={s}><b>{s}</b><span>{q?fmt(q.price):'—'}</span><div className="market-stock-changes"><div><strong>{q?pct(q.change):'미확보'}</strong><small>전일 대비</small></div><div><strong>{q&&q.change5d!=null?pct(q.change5d):'—'}</strong><small>5일 대비</small></div></div></div>})}</div></section>
  <section className="panel market-panel"><div className="panel-head"><div><h3>미국 국채 금리</h3><p>2년물(단기) · 10년물(중기) · 30년물(장기) | 최근 3년 분기 평균</p></div><a className="market-source" href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics" target="_blank" rel="noreferrer">미 재무부 원문 <ExternalLink size={12}/></a></div>
  <div className="market-yield-grid">{[['DGS2','2년물 · 단기'],['DGS10','10년물 · 중기'],['DGS30','30년물 · 장기']].map(([k,n])=><div key={k}><span>{n}</span><strong>{yields[k]?yields[k].value.toFixed(2)+'%':'—'}</strong><small>{yields[k]?.date||'최신 관측치 확인 중'}</small></div>)}</div>
  <div className="market-spread"><span>10년-2년 장단기 금리차</span><b>{yields.DGS10&&yields.DGS2?(yields.DGS10.value-yields.DGS2.value>0?'+':'')+(yields.DGS10.value-yields.DGS2.value).toFixed(2)+'%p':'—'}</b></div>
- <div className="market-yield-history"><div className="rate-section-heading"><div><h4>미국 국채금리 3년 추이</h4><p>2년물·10년물·30년물 분기 평균 · 단위 %</p></div><small>{yieldHistory.length?yieldHistory.length+'개 분기': '데이터 상태 확인'}</small></div><div className="yield-chart-legend"><span><i className="yield-line-2y"/>2년물</span><span><i className="yield-line-10y"/>10년물</span><span><i className="yield-line-30y"/>30년물</span></div>
+ <div className="market-yield-history"><div className="rate-section-heading"><div><h4>미국 국채금리 추이</h4><p>2년물·10년물·30년물 분기 평균 · 단위 %</p></div><small>{yieldHistory.length?yieldHistory.length+'개 분기': '데이터 상태 확인'}</small></div><div className="yield-chart-legend"><span><i className="yield-line-2y"/>2년물</span><span><i className="yield-line-10y"/>10년물</span><span><i className="yield-line-30y"/>30년물</span></div>
  {yieldHistory.length>0?(()=>{const w=760,h=270,left=48,right=14,top=16,bottom=38;const chartHistory=yieldHistory.slice(-Math.min(yieldVisibleQuarters,yieldHistory.length));const vals=chartHistory.flatMap(d=>[d.DGS2,d.DGS10,d.DGS30].filter((v):v is number=>v!==null&&Number.isFinite(v)));if(!vals.length)return <div className="market-empty">금리 데이터가 비어 있습니다.</div>;const min=Math.max(0,Math.floor((Math.min(...vals)-0.5)*2)/2);const max=Math.ceil((Math.max(...vals)+0.5)*2)/2;const x=(i:number)=>left+i*(w-left-right)/Math.max(1,chartHistory.length-1);const y=(v:number)=>top+(max-v)*(h-top-bottom)/(max-min||1);const path=(key:'DGS2'|'DGS10'|'DGS30')=>chartHistory.map((d,i)=>d[key]===null?null:x(i)+','+y(d[key] as number)).filter(Boolean).join(' ');const ticks=chartHistory.filter((_,i)=>i%2===0||i===chartHistory.length-1);const selectedIndex=yieldHistory.findIndex(d=>d.quarter===selectedYieldQuarter);const selected=selectedIndex>=0?yieldHistory[selectedIndex]:null;const previous=selected&&selectedIndex>0?yieldHistory[selectedIndex-1]:null;const delta=(key:'DGS2'|'DGS10'|'DGS30')=>selected&&previous&&selected[key]!=null&&previous[key]!=null?selected[key]!-previous[key]!:null;const fmtDelta=(v:number|null)=>v===null?'비교 불가':(v>0?'+':'')+v.toFixed(2)+'%p';return <><div className="yield-zoom-control"><div className="yield-zoom-label"><b>그래프 표시 구간</b><strong>최근 {Math.min(yieldVisibleQuarters,yieldHistory.length)}개 분기</strong></div><input aria-label="금리 그래프 표시 분기 수" type="range" min={Math.min(4,yieldHistory.length)} max={yieldHistory.length} step="1" value={Math.min(yieldVisibleQuarters,yieldHistory.length)} onChange={e=>setYieldVisibleQuarters(Number(e.target.value))}/><div className="yield-zoom-range"><span>최근 {Math.min(4,yieldHistory.length)}개 분기</span><span>전체 {yieldHistory.length}개 분기</span></div></div><svg viewBox={'0 0 '+w+' '+h} role="img" aria-label="최근 3년 미국 국채 2년물 10년물 30년물 분기 평균 금리 추이. 타점을 누르면 해당 분기와 전 분기 대비 변화량을 확인할 수 있습니다." style={{width:'100%',height:'auto',display:'block',touchAction:'pan-y'}}>{Array.from({length:5},(_,i)=>{const v=min+(max-min)*i/4;return <g key={i}><line x1={left} x2={w-right} y1={y(v)} y2={y(v)} stroke="currentColor" opacity=".16" strokeDasharray="3 4"/><text x={left-8} y={y(v)+4} textAnchor="end" fill="currentColor" opacity=".75" fontSize="11">{v.toFixed(1)}</text></g>})}<polyline points={path('DGS2')} fill="none" stroke="#60A5FA" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/><polyline points={path('DGS10')} fill="none" stroke="#34D399" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/><polyline points={path('DGS30')} fill="none" stroke="#FBBF24" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>{ticks.map(d=>{const i=chartHistory.indexOf(d);return <text key={d.quarter} x={x(i)} y={h-9} textAnchor="middle" fill="currentColor" opacity=".75" fontSize="10">{d.quarter}</text>})}{chartHistory.map((d,i)=><g key={'hit-'+d.quarter} onClick={()=>setSelectedYieldQuarter(d.quarter)} style={{cursor:'pointer'}}><rect x={x(i)-Math.max(10,(w-left-right)/Math.max(1,chartHistory.length-1)/2)} y={top} width={Math.max(20,(w-left-right)/Math.max(1,chartHistory.length-1))} height={h-top-bottom+4} fill="transparent"/>{(['DGS2','DGS10','DGS30'] as const).map((key,j)=>d[key]===null?null:<circle key={key} cx={x(i)} cy={y(d[key]!)} r={selectedYieldQuarter===d.quarter?5:3.5} fill={j===0?'#60A5FA':j===1?'#34D399':'#FBBF24'} stroke={selectedYieldQuarter===d.quarter?'currentColor':'none'} strokeWidth="1.5"/>)}{selectedYieldQuarter===d.quarter&&<line x1={x(i)} x2={x(i)} y1={top} y2={h-bottom} stroke="currentColor" opacity=".45" strokeDasharray="3 3"/>}</g>)}</svg><div className="yield-point-hint">그래프의 분기별 타점을 누르면 해당 분기 금리와 전 분기 대비 증감량이 표시됩니다.</div>{selected&&<div className="yield-quarter-detail"><div className="yield-quarter-title"><b>{selected.quarter} 분기 평균</b><small>{previous?previous.quarter+' 대비':'첫 관측 분기 · 이전 분기 비교 없음'}</small></div><div className="yield-quarter-grid">{([{key:'DGS2',label:'2년물 · 단기',color:'#60A5FA'},{key:'DGS10',label:'10년물 · 중기',color:'#34D399'},{key:'DGS30',label:'30년물 · 장기',color:'#FBBF24'}] as const).map(item=><div key={item.key}><span><i style={{background:item.color}}/>{item.label}</span><strong>{selected[item.key]===null?'—':selected[item.key]!.toFixed(2)+'%'}</strong><small>전 분기 대비 <b className={'tone-'+(delta(item.key)===null?'flat':delta(item.key)!>0?'up':delta(item.key)!<0?'down':'flat')}>{fmtDelta(delta(item.key))}</b></small></div>)}</div></div>}</>})():<div className="market-empty"><b>금리 그래프 데이터를 불러오지 못했습니다.</b><span>{yieldError||'API 응답에 유효한 분기 데이터가 없습니다.'}</span><a href="/api/yields" target="_blank" rel="noreferrer">금리 API 응답 직접 확인</a></div>}<small className="yield-updated">{yieldUpdated?'데이터 확인 '+new Date(yieldUpdated).toLocaleString('ko-KR'):'미 재무부 데이터 연결 상태를 확인 중입니다.'}</small></div>
- <div className="market-rate-outlook"><h4>FOMC 일정 및 금리 전망</h4><div className="rate-current"><div><b>현재 기준금리</b><small>2026년 10월 28일 결정 기준</small></div><strong>3.75~4.00%</strong></div><h5>향후 FOMC 일정</h5><div className="table-wrap"><table className="rate-data-table"><thead><tr><th>회의</th><th>일정</th><th>비고</th></tr></thead><tbody>{(()=>{
+ <div className="market-rate-outlook"><h4>FOMC 일정·금리 전망</h4><div className="rate-current"><div><b>현재 기준금리</b><small>2026년 10월 28일 결정 기준</small></div><strong>3.75~4.00%</strong></div><h5>향후 FOMC 일정</h5><div className="table-wrap"><table className="rate-data-table"><thead><tr><th>회의</th><th>일정</th><th>비고</th></tr></thead><tbody>{(()=>{
  const now=new Date();
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now);
  const part=(type:string)=>Number(parts.find(p=>p.type===type)?.value||0);
