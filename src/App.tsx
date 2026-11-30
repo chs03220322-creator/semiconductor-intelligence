@@ -701,21 +701,23 @@ function Companies(){return <>
 
  <Cycles/>
  </>}
-function Cycles(){ 
- const globalActual=market.map(x=>({year:x.year,value:x.value}));
- const globalOutlook=marketForecast.map(x=>({year:x.year,value:x.value}));
- const memoryOutlook=memoryForecast.map(x=>({year:x.year,value:x.value}));
+function Cycles(){
+ const cycleFx=1338.65; // USD/KRW reference rate, 2026-11-30
+ const toKrwTrillion=(value:number)=>value*cycleFx/1000;
+ const globalActual=market.map(x=>({year:x.year,value:toKrwTrillion(x.value)}));
+ const globalOutlook=marketForecast.map(x=>({year:x.year,value:toKrwTrillion(x.value)}));
+ const memoryOutlook=memoryForecast.map(x=>({year:x.year,value:toKrwTrillion(x.value)}));
  return <>
- <Title eyebrow="05 / LONG-TERM HISTORY" title="장기 반도체 사이클" desc="글로벌 반도체 전체 시장과 메모리 시장의 연간 매출 규모를 하나의 축에서 비교합니다. 실적·추정·전망은 출처별로 구분합니다."/>
+ <Title eyebrow="05 / LONG-TERM HISTORY" title="장기 반도체 사이클" desc="글로벌 반도체 전체 시장과 메모리 시장의 연간 매출을 원화(조 원)로 환산해 하나의 축에서 비교합니다. 실적·추정·전망은 출처별로 구분합니다."/>
  <div className="panel">
-  <div className="panel-head"><div><h3>글로벌 반도체·메모리 시장 매출 통합 추이</h3><p className="muted">USD bn · 연간 기준 · 3개 꺾은선 비교</p></div><Pill tone="blue">통합 그래프</Pill></div>
-  <MultiLineChart label="Global semiconductor and memory market annual revenue, USD billions" height={245} series={[
-   {name:'글로벌 반도체 · SIA actual',unit:'USD bn',data:globalActual},
-   {name:'글로벌 반도체 · Gartner estimate/forecast',unit:'USD bn',data:globalOutlook},
-   {name:'메모리 반도체 · Gartner estimate/forecast',unit:'USD bn',data:memoryOutlook}
+  <div className="panel-head"><div><h3>글로벌 반도체·메모리 시장 매출 통합 추이</h3><p className="muted">원화 조 원 · 2026.11.30 기준 1 USD = 1,338.65원 · 연간 3개 꺾은선 비교</p></div><Pill tone="blue">통합 그래프</Pill></div>
+  <MultiLineChart label="글로벌 반도체 및 메모리 시장 연간 매출 원화 조 원" height={245} series={[
+   {name:'글로벌 반도체 · SIA actual',unit:'조 원',data:globalActual},
+   {name:'글로벌 반도체 · Gartner estimate/forecast',unit:'조 원',data:globalOutlook},
+   {name:'메모리 반도체 · Gartner estimate/forecast',unit:'조 원',data:memoryOutlook}
   ]}/>
 
-  <Notice>2025년 글로벌 반도체 매출은 SIA actual $791.7B와 Gartner estimate $809.0B가 서로 다른 출처·시점의 수치입니다. 두 값을 하나로 합치지 않고 별도 선·열로 표시합니다. 메모리 시장은 Gartner 추정·전망 계열이며, 전체 반도체 시장과 중복 합산하지 않습니다. 2026~2027년은 전망치로 실제 실적이 아닙니다.</Notice>
+  <Notice>2025년 글로벌 반도체 매출은 SIA 실적 791.7십억 달러와 Gartner 추정 809.0십억 달러가 서로 다른 출처·시점의 수치입니다. 두 값을 하나로 합치지 않고 별도 선·열로 표시합니다. 메모리 시장은 Gartner 추정·전망 계열이며, 전체 반도체 시장과 중복 합산하지 않습니다. 2026~2027년은 전망치로 실제 실적이 아닙니다. 모든 그래프 값은 2026년 11월 30일 기준 환율 1달러=1,338.65원으로 일괄 환산한 조 원이며, 과거 각 연도 당시의 환율을 적용한 원화 실적은 아닙니다.</Notice>
   <Sources items={['SIA · 2025년 연간 글로벌 반도체 매출','Gartner · 2026년 반도체 시장 공개 전망']}/>
  </div>
  <div className="panel"><div className="panel-head"><div><h3>공급 측 공개 전망</h3><p>회사 내부 생산계획이 아닌 공개 시장조사기관의 산업 전망</p></div><Pill tone="blue">공개 전망</Pill></div>
