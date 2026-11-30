@@ -913,12 +913,22 @@ const fabCampuses=[
 ['Micron','퉁뤄','생산 거점·확대 계획','Micron Tongluo Miaoli Taiwan','https://www.micron.com/about/locations'],
 ['Micron','싱가포르','NAND 생산 거점·증설 계획','Micron Singapore manufacturing','https://www.micron.com/about/locations']
 ];
+const fabLayouts:Record<number,{name:string,x:number,y:number,w:number,h:number,cap:number|null,future?:boolean,estimate?:boolean}[]>={
+0:[{name:'P1',x:55,y:8,w:38,h:18,cap:200,estimate:true},{name:'P2',x:55,y:30,w:38,h:18,cap:180,estimate:true},{name:'P3',x:55,y:52,w:38,h:18,cap:150,estimate:true},{name:'P4',x:55,y:74,w:38,h:18,cap:165,estimate:true},{name:'P6',x:7,y:10,w:38,h:38,cap:null,future:true},{name:'P5',x:7,y:54,w:38,h:38,cap:220,future:true,estimate:true}],
+4:[{name:'M17',x:28,y:8,w:44,h:22,cap:null,future:true},{name:'M15',x:5,y:43,w:40,h:25,cap:null},{name:'M15X',x:52,y:43,w:43,h:25,cap:90,estimate:true}],
+};
+function FabLayout({index}:{index:number}){
+ const items=fabLayouts[index];if(!items)return <p className="muted">개별 팹의 검증된 배치 및 생산능력 자료 미확보 · 임의 위치를 표시하지 않습니다.</p>;
+ return <div style={{margin:'12px 0'}}><h4>개별 팹 상대 배치도 (북쪽 ↑)</h4><div style={{position:'relative',aspectRatio:'1.65',background:'#101d29',border:'1px solid #38505e',borderRadius:8}}>
+ {items.map(f=>{const t=Math.min(1,(f.cap??0)/270);const color=f.cap===null?'#a7b0bc':`hsl(${220*(1-t)},85%,${t>.65?70:73}%)`;return <div key={f.name} style={{position:'absolute',left:f.x+'%',top:f.y+'%',width:f.w+'%',height:f.h+'%',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',boxSizing:'border-box',border:'2px '+(f.future?'dashed':'solid')+' '+color,borderRadius:5,color,background:'#182735',fontWeight:700,fontSize:'clamp(10px, 2.5vw, 15px)'}}>{f.name} ({f.cap===null?'미공개':f.cap+'K'+(f.estimate?'E':'')})</div>})}</div>
+ <div style={{height:8,marginTop:10,borderRadius:4,background:'linear-gradient(90deg,#5887ff,#b36ce5,#ff6565)'}}/><div style={{display:'flex',justifyContent:'space-between'}}><small>0K</small><small>135K</small><small>270K 이상</small></div><p className="muted">단위: 월 천 장(K). E=추정, 점선=신규 계획. 실제 위성사진 위 좌표가 아닌 공개 배치도 기반 상대 위치. P1~P3는 전체 팹 추정 CAPA(메모리 외 포함 가능), P4·P5·M15X는 증설 계획 규모로 실제 생산량과 다르며 직접 합산 불가.</p><p><a href="https://www.bondweb.co.kr/Data/20265/28/menu01/ratingSK_902231.pdf" target="_blank" rel="noreferrer">SK증권 증설 및 평택 배치도</a> · <a href="https://ssl.pstatic.net/imgstock/upload/research/company/1714112184724.pdf" target="_blank" rel="noreferrer">DS투자증권 청주 배치도</a> · <a href="https://chiplets.ru/fabs/" target="_blank" rel="noreferrer">기존 팹 참고 추정치</a></p></div>
+}
 function FabCampusMaps(){
  const [selected,setSelected]=useState(0);
  const c=fabCampuses[selected];
  return <section className="panel"><h3>글로벌 메모리 팹 · 캠퍼스 지도</h3><p className="muted">캠퍼스 선택 시 실제 지도 표시. 지도는 캠퍼스 중심이며 개별 팹 경계나 미래 건물 좌표를 추정하지 않습니다.</p>
  <select aria-label="캠퍼스 선택" value={selected} onChange={e=>setSelected(Number(e.target.value))} style={{maxWidth:'100%',padding:'8px',background:'#142530',color:'#e2e8f0',border:'1px solid #38505e',borderRadius:6}}>{fabCampuses.map((v,i)=><option key={i} value={i}>{v[0]} · {v[1]}</option>)}</select>
- <p>{c[2]}</p><iframe title={c[0]+' '+c[1]+' 캠퍼스 지도'} key={selected} loading="lazy" src={'https://maps.google.com/maps?q='+encodeURIComponent(c[3])+'&t=k&z=14&output=embed'} style={{width:'100%',height:340,border:0,borderRadius:8}} referrerPolicy="no-referrer-when-downgrade"/>
+ <p>{c[2]}</p><FabLayout index={selected}/><iframe title={c[0]+' '+c[1]+' 캠퍼스 지도'} key={selected} loading="lazy" src={'https://maps.google.com/maps?q='+encodeURIComponent(c[3])+'&t=k&z=14&output=embed'} style={{width:'100%',height:340,border:0,borderRadius:8}} referrerPolicy="no-referrer-when-downgrade"/>
  <p><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c[3])} target="_blank" rel="noreferrer">지도 새 창 열기</a> · <a href={c[4]} target="_blank" rel="noreferrer">공개 자료</a></p>
  <h4>개별 팹 배치도 원자료</h4><p><a href="https://home.imeritz.com/include/resource/research/WorkFlow/20251114010337502K_02.pdf#page=23" target="_blank" rel="noreferrer">메리츠증권 2026 전망 23쪽 · 평택 P1~P6 및 청주 M11~M17 위성 배치도</a></p><p><a href="https://news.skhynix.co.kr/m15x/" target="_blank" rel="noreferrer">SK하이닉스 공식 청주 캠퍼스 단지도</a> · <a href="https://map.vlsi.kr/" target="_blank" rel="noreferrer">세계 반도체 시설 지도</a></p></section>
 }
