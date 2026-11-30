@@ -1,3 +1,4 @@
+import { fetchJson } from './lib/fetchJson';
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Activity, BarChart3, CalendarDays, ExternalLink,
@@ -791,9 +792,8 @@ function Market(){
    let latestYields:Record<string,{value:number;date:string}>={};
    let latestYieldHistory:Array<{quarter:string;DGS2:number|null;DGS10:number|null;DGS30:number|null}>=[];
    try {
-    const yieldResponse=await fetch('/api/yields?refresh='+Date.now(),{cache:'no-store'});
-    const yieldPayload=await yieldResponse.json();
-    if(!yieldResponse.ok||!yieldPayload?.ok) throw new Error(yieldPayload?.error||('HTTP '+yieldResponse.status));
+    const yieldPayload=await fetchJson<{ok:boolean;error?:string;latest?:Record<string,{value:number;date:string}>;history?:Array<{quarter:string;DGS2:number|null;DGS10:number|null;DGS30:number|null}>;updatedAt?:string}>('/api/yields?refresh='+Date.now());
+    if(!yieldPayload?.ok) throw new Error(yieldPayload?.error||'금리 데이터 응답 오류');
     latestYields=yieldPayload.latest||{};
     latestYieldHistory=Array.isArray(yieldPayload.history)?yieldPayload.history:[];
     setYieldError(latestYieldHistory.length?'':'분기 데이터가 아직 충분하지 않습니다.');
@@ -803,9 +803,7 @@ function Market(){
    }
    for(let i=0;i<batches.length;i+=2){
     const results=await Promise.allSettled(batches.slice(i,i+2).map(async(batch)=>{
-     const response=await fetch('/api/market?symbols='+encodeURIComponent(batch.join(','))+'&includeYields=0',{cache:'no-store'});
-     const payload=await response.json();     if(!response.ok)throw new Error(payload?.error||('HTTP '+response.status));
-     return payload;
+     return fetchJson<{quotes?:Record<string,MarketQuote>;errors?:string[]}>('/api/market?symbols='+encodeURIComponent(batch.join(','))+'&includeYields=0');
     }));
     for(const result of results){
      if(result.status==='fulfilled'){Object.assign(merged,result.value?.quotes||{});allErrors.push(...(result.value?.errors||[]));}
