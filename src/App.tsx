@@ -5,7 +5,7 @@ import {
   TrendingUp, Wallet, X, Info
 } from 'lucide-react';
 
-type Section = 'overview'|'pricing'|'demand'|'capex'|'companies'|'cycles'|'market';
+type Section = 'overview'|'pricing'|'demand'|'capex'|'companies'|'market';
 type Period = '3Y'|'4Y'|'5Y'|'6Y';
 
 const menu:{id:Section;no:string;label:string;sub:string;icon:any}[]=[
@@ -14,8 +14,7 @@ const menu:{id:Section;no:string;label:string;sub:string;icon:any}[]=[
   {id:'demand',no:'03',label:'AI 수요',sub:'토큰·GPU·메모리 수요',icon:Server},
   {id:'capex',no:'04',label:'빅테크 투자',sub:'주요 기업 설비투자',icon:Wallet},
   {id:'companies',no:'05',label:'기업 실적',sub:'반도체 주요 기업',icon:BarChart3},
-  {id:'cycles',no:'06',label:'장기 사이클',sub:'과거 흐름과 전망',icon:TrendingUp},
-  {id:'market',no:'07',label:'글로벌 금융시장',sub:'미국 증시·산업별 강세 지도',icon:TrendingUp},
+  {id:'market',no:'06',label:'글로벌 금융시장',sub:'미국 증시·산업별 강세 지도',icon:TrendingUp},
 ];
 
 const sources=[
@@ -700,13 +699,14 @@ function Companies(){return <>
   ['NVIDIA','FY2024','$60.922B','Annual actual · USD · GAAP','Actual'],['NVIDIA','FY2025','$130.497B','Annual actual · USD · GAAP','Actual'],['NVIDIA','FY2026','$215.938B','Annual actual · USD · GAAP','Actual'],
   ['NVIDIA','1Q FY27','$81.615B','Data Center $75.2B','Actual'],['NVIDIA','2Q FY27','$96.221B','Data Center $89.0B','Actual'],['NVIDIA','3Q FY27','$115.8B','Data Center $107.6B','Actual']
  ]} note="TSMC 연간은 CY, NVIDIA 연간은 FY(1월 말 종료)입니다. TSMC 2026 YTD는 1~3Q 합계, NVIDIA FY27 YTD는 Q1~Q3 합계 $293.636B입니다. GAAP 기준 actual이며 TSMC는 TIFRS 연결 기준, NVIDIA는 US GAAP 기준입니다. 통화·회계기간이 다른 기업의 수치를 합산해 순위를 만들지 않습니다." source={['TSMC · 2025 Annual Report','TSMC · 3Q26 실적','NVIDIA · FY2026 full-year results','NVIDIA · 1Q FY2027 results','NVIDIA · 2Q FY2027 results','NVIDIA · 3Q FY2027 실적']}/>
+ <Cycles/>
  </>}
 function Cycles(){ 
  const globalActual=market.map(x=>({year:x.year,value:x.value}));
  const globalOutlook=marketForecast.map(x=>({year:x.year,value:x.value}));
  const memoryOutlook=memoryForecast.map(x=>({year:x.year,value:x.value}));
  return <>
- <Title eyebrow="06 / LONG-TERM HISTORY" title="장기 반도체 사이클" desc="글로벌 반도체 전체 시장과 메모리 시장의 연간 매출 규모를 하나의 축에서 비교합니다. 실적·추정·전망은 출처별로 구분합니다."/>
+ <Title eyebrow="05 / LONG-TERM HISTORY" title="장기 반도체 사이클" desc="글로벌 반도체 전체 시장과 메모리 시장의 연간 매출 규모를 하나의 축에서 비교합니다. 실적·추정·전망은 출처별로 구분합니다."/>
  <div className="panel">
   <div className="panel-head"><div><h3>글로벌 반도체·메모리 시장 매출 통합 추이</h3><p className="muted">USD bn · 연간 기준 · 3개 꺾은선 비교</p></div><Pill tone="blue">통합 그래프</Pill></div>
   <MultiLineChart label="Global semiconductor and memory market annual revenue, USD billions" height={245} series={[
@@ -905,7 +905,7 @@ function App(){
   case'pricing':return <Pricing scoreConfig={scoreConfig}/>;
   case'demand':return <Demand/>;
   case'capex':return <Capex/>;
-    case'companies':return <Companies/>;  case'cycles':return <Cycles/>;
+    case'companies':return <Companies/>;
   case'market':return <Market/>;
  }};
  return <div className="app-shell">
