@@ -880,7 +880,20 @@ class PageErrorBoundary extends Component<{children: ReactNode}, {failed: boolea
  }
 }
 function App(){
- const [active,setActive]=useState<Section>(()=>{const tab=new URLSearchParams(window.location.search).get('tab');return menu.some(m=>m.id===tab)?tab as Section:'overview'});
+ const readTab=():Section=>{const tab=new URLSearchParams(window.location.search).get('tab');return menu.some(m=>m.id===tab)?tab as Section:'overview'};
+ const [active,setActive]=useState<Section>(readTab);
+ useEffect(()=>{
+  const onPopState=()=>setActive(readTab());
+  window.addEventListener('popstate',onPopState);
+  return ()=>window.removeEventListener('popstate',onPopState);
+ },[]);
+ const navigate=(tab:Section)=>{
+  if(tab===active)return;
+  const url=new URL(window.location.href);
+  url.searchParams.set('tab',tab);
+  window.history.pushState({tab},'',url.pathname+url.search+url.hash);
+  setActive(tab);
+ };
  useEffect(()=>{window.scrollTo({top:0,left:0,behavior:'auto'});},[active]);
  const [period,setPeriod]=useState<Period>('3Y');
  const [scoreConfig,setScoreConfig]=useState<ScoreConfig>(DEFAULT_SCORE_CONFIG);
@@ -899,12 +912,12 @@ function App(){
   <aside className={'sidebar '+(mobileOpen?'open':'')}>
    <div className="brand"><div className="brand-mark">SI<span>.</span></div><div><b>SEMICONDUCTOR</b><small>INTELLIGENCE</small></div><button className="mobile-close" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
    
-   <div className="nav-label">대시보드 메뉴</div>   <nav>{menu.map(item=>{const Icon=item.icon;return <button key={item.id} className={'nav-item '+(active===item.id?'selected':'')} onClick={()=>{setActive(item.id);setMobileOpen(false);}}><Icon size={17}/><span><b>{item.label}</b><small>{item.sub}</small></span><em>{item.no}</em></button>})}</nav>
+   <div className="nav-label">대시보드 메뉴</div>   <nav>{menu.map(item=>{const Icon=item.icon;return <button key={item.id} className={'nav-item '+(active===item.id?'selected':'')} onClick={()=>{navigate(item.id);setMobileOpen(false);}}><Icon size={17}/><span><b>{item.label}</b><small>{item.sub}</small></span><em>{item.no}</em></button>})}</nav>
    <div className="sidebar-bottom"><div className="source-status"><ShieldCheck size={16}/><div><b>출처 원문 기준</b><small>기업 공시·정부·협회 원문 기준</small></div></div><div className="version">반도체 산업 분석 <span>v1.1</span></div></div>
   </aside>
   {mobileOpen&&<div className="scrim" onClick={()=>setMobileOpen(false)}/>}
   <main className="main">
-   <header className="topbar"><div className="topbar-main"><div className="top-left"><button className="menu-button" onClick={()=>setMobileOpen(true)}><Menu size={20}/></button></div><div className="top-actions"><div className="date-label"><CalendarDays size={15}/> 정적 데이터는 항목별 기준일 · 환산 환율 1 USD = 1,344.23원 (2026.11.25)</div><button className="share-button" onClick={()=>navigator.clipboard?.writeText(window.location.href)}><ExternalLink size={15}/> 링크 공유</button></div></div><nav className="top-sheet-nav" aria-label="대시보드 시트 이동">{menu.filter(item=>item.id!==active).map(item=><button type="button" key={item.id} className="top-sheet-link" onClick={()=>setActive(item.id)}>{Number(item.no)}. {item.label}</button>)}</nav></header>
+   <header className="topbar"><div className="topbar-main"><div className="top-left"><button className="menu-button" onClick={()=>setMobileOpen(true)}><Menu size={20}/></button></div><div className="top-actions"><div className="date-label"><CalendarDays size={15}/> 정적 데이터는 항목별 기준일 · 환산 환율 1 USD = 1,344.23원 (2026.11.25)</div><button className="share-button" onClick={()=>navigator.clipboard?.writeText(window.location.href)}><ExternalLink size={15}/> 링크 공유</button></div></div><nav className="top-sheet-nav" aria-label="대시보드 시트 이동">{menu.filter(item=>item.id!==active).map(item=><button type="button" key={item.id} className="top-sheet-link" onClick={()=>navigate(item.id)}>{Number(item.no)}. {item.label}</button>)}</nav></header>
    <div className="content"><PageErrorBoundary key={active}>{render()}</PageErrorBoundary><footer><div><b>SI · Semiconductor Intelligence</b><span>공개자료 기반 반도체 산업 분석 대시보드</span></div><span>실적 / 추정 / 전망 / 미확보 · v1.1</span></footer></div>
   </main> </div>;
 }
