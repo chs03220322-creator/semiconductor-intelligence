@@ -363,13 +363,16 @@ function Notice({children}:{children:any}){return <div className="notice"><Info 
 function Overview({period,setPeriod,scoreConfig,onScoreConfigChange}:{period:Period;setPeriod:(p:Period)=>void;scoreConfig:ScoreConfig;onScoreConfigChange:(key:keyof ScoreConfig,value:number)=>void}){
  const demandWeight=scoreConfig.demandWeight;
  const scores=calculateCycleScores(scoreConfig),aiDemandScore=scores.demandScore,priceMomentumScore=scores.priceScore,financialScore=scores.financialScore,inventoryScore=scores.inventoryScore,liveCycleScore=scores.totalScore;
+ const monthlyScores=monthlyCycleScoreSeries(scoreConfig);
+ const previousMonthDelta=monthlyScores[monthlyScores.length-1]?.scoreDelta;
+ const previousMonthLabel=previousMonthDelta==null?'전월 비교 불가':`전월 대비 ${previousMonthDelta>0?'+':''}${previousMonthDelta}점`;
  const data=market.slice(-Number(period[0]));
  return <>
   <Title eyebrow="01 / CYCLE MONITOR" title="반도체 사이클 한눈에 보기" desc="AI·메모리 수요 전망, 공개 메모리 가격, 메모리 3사 실적과 공시 재고를 반영한 공개자료 기반 참고 지수입니다. 비공개 생산 데이터는 점수에서 제외합니다."/>
-  <div className="hero-score"><div className="score-main"><div className="score-label"><span className="live-dot"/> 메모리 산업 사이클 종합지수 <Pill tone="green">공개자료 기반 proxy</Pill></div><div className="score-number">{liveCycleScore}<small>/ 100</small></div><p>AI 수요 {aiDemandScore}점 · 가격 {priceMomentumScore}점 · 공급 {scores.supplyScore}점 · 재고 {inventoryScore}점 · 실적 {financialScore}점</p><div className="score-foot"><span>수요 {demandWeight}%</span><span>가격 {scores.priceWeight.toFixed(0)}%</span><span>공급 {scores.supplyWeight.toFixed(0)}%</span><span>재고 {scores.inventoryWeight.toFixed(0)}%</span><span>실적 {scores.financialWeight.toFixed(0)}%</span></div></div><div className="score-gauge"><div className="gauge-ring"><div><strong>{liveCycleScore}</strong><span>산업 사이클 지수</span></div></div><small>수급·정점 예측 확정 점수 아님</small></div></div>
+  <div className="hero-score"><div className="score-main"><div className="score-label"><span className="live-dot"/> 메모리 산업 사이클 종합지수 <Pill tone="green">공개자료 기반 proxy</Pill></div><div className="score-number">{liveCycleScore}<small>/ 100</small><small style={{whiteSpace:"nowrap"}}>({previousMonthLabel})</small></div><p>AI 수요 {aiDemandScore}점 · 가격 {priceMomentumScore}점 · 공급 {scores.supplyScore}점 · 재고 {inventoryScore}점 · 실적 {financialScore}점</p><div className="score-foot"><span>수요 {demandWeight}%</span><span>가격 {scores.priceWeight.toFixed(0)}%</span><span>공급 {scores.supplyWeight.toFixed(0)}%</span><span>재고 {scores.inventoryWeight.toFixed(0)}%</span><span>실적 {scores.financialWeight.toFixed(0)}%</span></div></div><div className="score-gauge"><div className="gauge-ring"><div><strong>{liveCycleScore}</strong><span>산업 사이클 지수</span></div></div><small>수급·정점 예측 확정 점수 아님</small></div></div>
   <div className="panel" style={{marginTop:14}}>
    <div className="panel-head"><div><h3>반도체 사이클 점수</h3><p>최근 6개월 점수와 전월 대비 증감률 · 타점을 누르면 월별 상세값을 확인할 수 있습니다</p></div><Pill tone="blue">월별 추이</Pill></div>
-   <LineChart data={monthlyCycleScoreSeries(scoreConfig)} keyName="value" label="산업 사이클 종합점수 · 점수" height={190}/>
+   <LineChart data={monthlyScores} keyName="value" label="산업 사이클 종합점수 · 점수" height={190}/>
   </div>
   <ScoreControls config={scoreConfig} onChange={onScoreConfigChange}/>
   <div className="panel" style={{marginTop:14}}>
