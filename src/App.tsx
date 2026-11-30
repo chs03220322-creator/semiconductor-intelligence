@@ -848,15 +848,15 @@ function Market(){
   <div className="panel-head"><div><h3>Nasdaq-100 투자 후보 TOP 5</h3><p>가치평가 · AI 수요 · 이익 성장성 · 리스크를 고려한 정성적 검토 순위</p></div><span className="pill blue">2026.11.25 기준</span></div>
   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))",gap:8}}>
    {[
-    {rank:1,ticker:"GOOGL",name:"Alphabet",reason:"검색·광고·클라우드와 자체 AI 인프라 수익화",risk:"반독점·AI CAPEX"},
-    {rank:2,ticker:"AMAT",name:"Applied Materials",reason:"선단공정·HBM·패키징 장비 투자 수혜",risk:"설비투자 사이클"},
-    {rank:3,ticker:"MU",name:"Micron",reason:"HBM·서버 DRAM·기업용 SSD 수요 확대",risk:"메모리 가격 변동"},
-    {rank:4,ticker:"MSFT",name:"Microsoft",reason:"Azure·기업용 AI 서비스 수익화 기반",risk:"AI 투자 대비 수익률"},
-    {rank:5,ticker:"AMZN",name:"Amazon",reason:"AWS·자체 AI 칩·클라우드 성장 기회",risk:"CAPEX·유통 마진"}
+    {rank:1,ticker:"GOOGL",name:"Alphabet",reason:"검색·광고의 안정적 현금창출력에 클라우드·AI 성장성 결합",risk:"반독점·AI CAPEX"},
+    {rank:2,ticker:"AMAT",name:"Applied Materials",reason:"HBM·첨단 반도체 증설에 따른 장비 투자 확대 수혜",risk:"설비투자 사이클"},
+    {rank:3,ticker:"MU",name:"Micron",reason:"AI 서버용 HBM·DRAM 수요 증가가 실적 개선으로 직결",risk:"메모리 가격 변동"},
+    {rank:4,ticker:"MSFT",name:"Microsoft",reason:"Azure·기업용 AI 서비스로 AI 투자를 매출로 전환",risk:"AI 투자 대비 수익률"},
+    {rank:5,ticker:"AMZN",name:"Amazon",reason:"AWS 성장과 자체 AI 칩으로 AI 인프라 확대 수혜",risk:"CAPEX·유통 마진"}
    ].map(item=><article key={item.ticker} style={{padding:"10px 12px",border:"1px solid var(--border)",borderRadius:10,background:"var(--surface-2,rgba(127,127,127,.06))"}}>
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:6}}><span style={{fontSize:12,color:"var(--muted,#888)"}}>{item.rank}위</span><b style={{fontSize:16}}>{item.ticker}</b></div>
     <div style={{fontSize:12,fontWeight:600,marginTop:3}}>{item.name}</div>
-    <p style={{fontSize:12,margin:"6px 0 4px",lineHeight:1.4}}>{item.reason}</p>
+    <p style={{fontSize:12,margin:"6px 0 4px",lineHeight:1.4}}><b>선정 이유</b> · {item.reason}</p>
     <small style={{fontSize:11,color:"var(--muted,#888)"}}>위험: {item.risk}</small>
    </article>)}
   </div>
