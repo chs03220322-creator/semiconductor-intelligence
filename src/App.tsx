@@ -901,38 +901,28 @@ const supplyTotal:SupplySeries[]=[
 ];
 const fabCampuses=[
 ['삼성전자','평택 고덕','P1~P4 운영·증설 / P5 건설 / P6 예정지','Samsung Electronics Pyeongtaek Campus South Korea','https://news.samsungsemiconductor.com/kr/'],
-['삼성전자','화성','기존 생산 캠퍼스','Samsung Semiconductor Hwaseong Campus South Korea','https://map.vlsi.kr/'],
-['삼성전자','용인 이동·남사','국가산단 계획 부지','Yongin Idong Namsa semiconductor national industrial complex South Korea','https://map.vlsi.kr/'],
-['SK하이닉스','이천','M10·M14·M16','SK hynix Icheon South Korea','https://map.vlsi.kr/'],
 ['SK하이닉스','청주','M11·M12·M15·M15X / M17 클린룸 2028년 12월 목표','SK hynix Cheongju M15 South Korea','https://news.skhynix.com/en/fab-facility-investment-2026/'],
-['SK하이닉스','용인 원삼','Y1 건설 / Y2 클린룸 2029년 6월 목표','Yongin Semiconductor Cluster Wonsam South Korea','https://news.skhynix.com/en/fab-facility-investment-2026/'],
-['SK하이닉스','우시','DRAM 기존 거점','SK hynix Wuxi China','https://map.vlsi.kr/'],
-['Micron','보이시','ID1 신규 DRAM 팹','Micron Boise Idaho USA','https://www.micron.com/about/locations'],
-['Micron','히로시마','기존 DRAM 생산 거점','Micron Hiroshima Japan','https://www.micron.com/about/locations'],
-['Micron','타이중','기존 DRAM 생산 거점','Micron Taichung Taiwan','https://www.micron.com/about/locations'],
-['Micron','퉁뤄','생산 거점·확대 계획','Micron Tongluo Miaoli Taiwan','https://www.micron.com/about/locations'],
-['Micron','싱가포르','NAND 생산 거점·증설 계획','Micron Singapore manufacturing','https://www.micron.com/about/locations']
 ];
 const fabLayouts:Record<number,{name:string,x:number,y:number,w:number,h:number,cap:number|null,future?:boolean,estimate?:boolean}[]>={
-0:[{name:'P1',x:55,y:8,w:38,h:18,cap:200,estimate:true},{name:'P2',x:55,y:30,w:38,h:18,cap:180,estimate:true},{name:'P3',x:55,y:52,w:38,h:18,cap:150,estimate:true},{name:'P4',x:55,y:74,w:38,h:18,cap:165,estimate:true},{name:'P6',x:7,y:10,w:38,h:38,cap:null,future:true},{name:'P5',x:7,y:54,w:38,h:38,cap:220,future:true,estimate:true}],
-4:[{name:'M17',x:28,y:8,w:44,h:22,cap:null,future:true},{name:'M15',x:5,y:43,w:40,h:25,cap:null},{name:'M15X',x:52,y:43,w:43,h:25,cap:90,estimate:true}],
+0:[{name:'P1',x:55,y:8,w:38,h:18,cap:null},{name:'P2',x:55,y:30,w:38,h:18,cap:null},{name:'P3',x:55,y:52,w:38,h:18,cap:null},{name:'P4',x:55,y:74,w:38,h:18,cap:155,estimate:true},{name:'P6',x:7,y:10,w:38,h:38,cap:null,future:true},{name:'P5',x:7,y:54,w:38,h:38,cap:300,future:true,estimate:true}],
+1:[{name:'M17',x:28,y:8,w:44,h:22,cap:null,future:true},{name:'M15',x:5,y:43,w:40,h:25,cap:null},{name:'M15X',x:52,y:43,w:43,h:25,cap:90,estimate:true}],
 };
 function FabLayout({index}:{index:number}){
  const items=fabLayouts[index];if(!items)return <p className="muted">개별 팹의 검증된 배치 및 생산능력 자료 미확보 · 임의 위치를 표시하지 않습니다.</p>;
- return <div style={{margin:'12px 0'}}><h4>개별 팹 개념 배치도 (실제 위치 미검증)</h4><div style={{position:'relative',aspectRatio:'1.65',background:'#101d29',border:'1px solid #38505e',borderRadius:8}}>
- {items.map(f=>{const t=Math.min(1,(f.cap??0)/270);const color=f.cap===null?'#a7b0bc':`rgb(${Math.round(88+167*t)},${Math.round(135-34*t)},${Math.round(255-154*t)})`;return <div key={f.name} style={{position:'absolute',left:f.x+'%',top:f.y+'%',width:f.w+'%',height:f.h+'%',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',boxSizing:'border-box',border:'2px '+(f.future?'dashed':'solid')+' '+color,borderRadius:5,color,background:'#182735',fontWeight:700,fontSize:'clamp(10px, 2.5vw, 15px)'}}>{f.name} ({f.cap===null?'미공개':f.cap+'K'+(f.estimate?'E':'')})</div>})}</div>
- <div style={{height:8,marginTop:10,borderRadius:4,background:'linear-gradient(90deg,#5887ff,#b36ce5,#ff6565)'}}/><div style={{display:'flex',justifyContent:'space-between'}}><small>0K</small><small>135K</small><small>270K 이상</small></div><p className="muted">단위: 월 천 장(K). E=추정, 점선=신규 계획. 실제 위성사진 위 좌표가 아니며 위치·방향·크기는 검증되지 않은 개념도입니다. P1~P3는 전체 팹 추정 CAPA(메모리 외 포함 가능), P4·P5·M15X는 증설 계획 규모로 실제 생산량과 다르며 직접 합산 불가.</p><p><a href="https://www.bondweb.co.kr/Data/20265/28/menu01/ratingSK_902231.pdf" target="_blank" rel="noreferrer">SK증권 증설 및 평택 배치도</a> · <a href="https://ssl.pstatic.net/imgstock/upload/research/company/1714112184724.pdf" target="_blank" rel="noreferrer">DS투자증권 청주 배치도</a> · <a href="https://chiplets.ru/fabs/" target="_blank" rel="noreferrer">기존 팹 참고 추정치</a></p></div>
+ return <div style={{margin:'12px 0'}}><h4>공개 배치도 참고 모식도 (정확한 좌표 미검증)</h4><div style={{position:'relative',aspectRatio:'1.65',background:'#101d29',border:'1px solid #38505e',borderRadius:8}}>
+ {items.map(f=>{const t=Math.min(1,(f.cap??0)/300);const color=f.cap===null?'#a7b0bc':`rgb(${Math.round(88+167*t)},${Math.round(135-34*t)},${Math.round(255-154*t)})`;return <div key={f.name} style={{position:'absolute',left:f.x+'%',top:f.y+'%',width:f.w+'%',height:f.h+'%',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',boxSizing:'border-box',border:'2px '+(f.future?'dashed':'solid')+' '+color,borderRadius:5,color,background:'#182735',fontWeight:700,fontSize:'clamp(10px, 2.5vw, 15px)'}}>{f.name} ({f.cap===null?'미공개':f.cap+'K'+(f.estimate?'E':'')})</div>})}</div>
+ <div style={{height:8,marginTop:10,borderRadius:4,background:'linear-gradient(90deg,#5887ff,#b36ce5,#ff6565)'}}/><div style={{display:'flex',justifyContent:'space-between'}}><small>0K</small><small>150K</small><small>300K 이상</small></div><p className="muted">단위: 월 천 장(K). E=추정, 점선=신규 계획. 실제 위성사진 위 좌표가 아니며 위치·방향·크기는 검증되지 않은 개념도입니다. P4는 삼성증권 2026.4 로드맵 DRAM 155K 합산(별도 NAND 10K), P5는 머니투데이 2026.6 보도 팹1 계획 300K (팹2 별도 300K), M15X는 그로쓰리서치 2026.11 최대 90K 추정. 모두 계획/최대 CAPA이며 실제 생산량 아님. P1~P3 개별 최신 수치는 미검증.</p><p><a href="https://www.bondweb.co.kr/Data/20265/28/menu01/ratingSK_902231.pdf" target="_blank" rel="noreferrer">SK증권 증설 및 평택 배치도</a> · <a href="https://ssl.pstatic.net/imgstock/upload/research/company/1714112184724.pdf" target="_blank" rel="noreferrer">DS투자증권 청주 배치도</a> · <a href="https://chiplets.ru/fabs/" target="_blank" rel="noreferrer">기존 팹 참고 추정치</a></p></div>
 }
 function FabCampusMaps(){
  const [selected,setSelected]=useState(0);
  const safeIndex=Number.isInteger(selected)&&selected>=0&&selected<fabCampuses.length?selected:0;
  const c=fabCampuses[safeIndex];
  const [showMap,setShowMap]=useState(false);
- return <section className="panel"><h3>글로벌 메모리 팹 · 캠퍼스 지도</h3><p className="muted">캠퍼스 선택 시 실제 지도 표시. 지도는 캠퍼스 중심이며 개별 팹 경계나 미래 건물 좌표를 추정하지 않습니다.</p>
+ return <section className="panel"><h3>글로벌 메모리 팹 · 캠퍼스 지도</h3><p className="muted">삼성전자·SK하이닉스 중 개별 팹 배치도와 일부 생산능력 자료를 함께 확보한 캠퍼스만 표시합니다.</p>
  <select aria-label="캠퍼스 선택" value={safeIndex} onChange={e=>{setSelected(Number(e.target.value));setShowMap(false);}} style={{maxWidth:'100%',padding:'8px',background:'#142530',color:'#e2e8f0',border:'1px solid #38505e',borderRadius:6}}>{fabCampuses.map((v,i)=><option key={i} value={i}>{v[0]} · {v[1]}</option>)}</select>
  <p>{c[2]}</p><FabLayout index={safeIndex}/><button type="button" className="top-sheet-link" onClick={()=>setShowMap(v=>!v)} aria-expanded={showMap}>{showMap?"위성지도 닫기":"위성지도 열기"}</button>{showMap&&<iframe title={c[0]+' '+c[1]+' 캠퍼스 지도'} key={selected} loading="lazy" src={'https://maps.google.com/maps?q='+encodeURIComponent(c[3])+'&t=k&z=14&output=embed'} style={{width:'100%',height:340,border:0,borderRadius:8}} referrerPolicy="no-referrer-when-downgrade"/>}
  <p><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c[3])} target="_blank" rel="noreferrer">지도 새 창 열기</a> · <a href={c[4]} target="_blank" rel="noreferrer">공개 자료</a></p>
- <h4>개별 팹 배치도 원자료</h4><p><a href="https://home.imeritz.com/include/resource/research/WorkFlow/20251114010337502K_02.pdf#page=23" target="_blank" rel="noreferrer">메리츠증권 2026 전망 23쪽 · 평택 P1~P6 및 청주 M11~M17 위성 배치도</a></p><p><a href="https://news.skhynix.co.kr/m15x/" target="_blank" rel="noreferrer">SK하이닉스 공식 청주 캠퍼스 단지도</a> · <a href="https://map.vlsi.kr/" target="_blank" rel="noreferrer">세계 반도체 시설 지도</a></p></section>
+ <h4>개별 팹 배치도 원자료</h4><p><a href="https://home.imeritz.com/include/resource/research/WorkFlow/20251114010337502K_02.pdf#page=23" target="_blank" rel="noreferrer">메리츠증권 2026 전망 23쪽 · 평택 P1~P6 및 청주 M11~M17 위성 배치도</a></p><p><a href="https://news.skhynix.co.kr/m15x/" target="_blank" rel="noreferrer">SK하이닉스 공식 청주 캠퍼스 단지도</a> · <a href="https://map.vlsi.kr/" target="_blank" rel="noreferrer">세계 반도체 시설 지도</a> · <a href="https://www.mt.co.kr/industry/2026/06/29/2026062914090099240" target="_blank" rel="noreferrer">P5 생산능력 보도</a> · <a href="https://www.samsungpop.com/common.do?cmd=down&amp;contentType=application%2Fpdf&amp;fileName=2020%2F2026040908471057K_02_03.pdf&amp;inlineYn=Y&amp;saveKey=research.pdf" target="_blank" rel="noreferrer">삼성증권 P4 증설 로드맵</a></p></section>
 }
 function SupplyPanel({title,unit,years,series,description,comparable=true}:{title:string;unit:string;years:string[];series:SupplySeries[];description:string;comparable?:boolean}){
  const [selectedYear,setIndex]=useState(years.length-1);
