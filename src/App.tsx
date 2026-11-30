@@ -902,9 +902,9 @@ const supplyNand:SupplySeries[]=[
 {name:'YMTC',values:[150,175],notes:['기존 설비','우한 3공장 증설 전망']}
 ];
 const supplyTotal:SupplySeries[]=[
-{name:'삼성전자',values:[649+410,665+410],notes:['2025년 전망 기준','DRAM 증설 중심']},
-{name:'SK하이닉스·Solidigm',values:[523+220,586+210],notes:['2025년 전망 기준','DRAM 확대·NAND 배분 변화']},
-{name:'Micron',values:[333+120,349+120],notes:['2025년 전망 기준','DRAM 확대']}
+{name:'삼성전자',values:[1158,1289,1016,1087,1069,1038,1095],notes:[]},
+{name:'SK하이닉스',values:[551,686,586,631,761,824,869],notes:[]},
+{name:'Micron',values:[525,522,412,457,463,488,531],notes:[]}
 ];
 const supplyNandRecent:SupplySeries[]=[
 {name:'삼성전자',values:[4.77,4.845],notes:['기존 라인','공정 전환·P5 후속 가동 전망']},
@@ -925,6 +925,7 @@ function SupplyPanel({title,unit,years,series,description,comparable=true}:{titl
  const y=(v:number)=>h-b-v/max*(h-b-t);
  const signed=(v:number)=>(v>0?'+':'')+Number(v.toFixed(3)).toLocaleString('ko-KR');
  return <section className="panel"><h3>{title}</h3><p className="muted">{description} · {unit}</p>
+ <div aria-live="polite" style={{display:'flex',flexWrap:'wrap',gap:'6px 14px',fontSize:'12px',margin:'8px 0'}}>{series.map((item,j)=>{const v=item.values[index],p=item.values[index-1],d=index>0&&comparable&&Number.isFinite(p)?v-p:null;return <span key={item.name} style={{color:colors[j%colors.length]}}>{item.name} {v.toLocaleString('ko-KR')}{d!==null&&p?' · '+signed(d)+' ('+(d>0?'+':'')+(d/p*100).toFixed(1)+'%)':' · 비교 불가'}</span>})}</div>
  <svg viewBox={'0 0 '+w+' '+h} style={{width:'100%',height:'auto',display:'block'}} role="img" aria-label={title}>
  {Array.from({length:5},(_,i)=>{const v=max*i/4;return <g key={i}><line x1={l} x2={w-r} y1={y(v)} y2={y(v)} stroke="currentColor" opacity=".13"/><text x={l-8} y={y(v)+4} textAnchor="end" fontSize="12" fill="currentColor">{Number(v.toFixed(1))}</text></g>})}
  {series.map((item,j)=><g key={item.name}>{item.values.slice(1).map((v,i)=><line key={i} x1={x(i)} y1={y(item.values[i])} x2={x(i+1)} y2={y(v)} stroke={colors[j%colors.length]} strokeWidth="3" strokeDasharray={years[i+1].includes('E')?'6 4':undefined}/>)}{item.values.map((v,i)=><circle key={i} cx={x(i)} cy={y(v)} r={index===i?5:3} fill={colors[j%colors.length]}/>)}</g>)}
@@ -938,13 +939,13 @@ function SupplyPanel({title,unit,years,series,description,comparable=true}:{titl
 }
 function Supply(){return <>
  <Title eyebrow="07 / MEMORY SUPPLY" title="메모리 공급" desc="기업별 생산·출하 지표와 팹 증설을 비교합니다. 지표별 단위 및 전망 기준을 구분합니다."/>
- <SupplyPanel title="전체 메모리 생산능력" unit="월 천 장" years={['2025E','2026E']} series={supplyTotal} description="DRAM+NAND CAPA 단순 합산 · 2025년 말 공개 전망 기준 · DRAM 연간 기준과 NAND 연말 기준 혼재, 참고용"/>
+ <SupplyPanel title="전체 메모리 생산능력 (웨이퍼 투입량 기준)" unit="월 천 장" years={['2021','2022','2023','2024','2025','2026E','2027E']} series={supplyTotal} description="TrendForce·KGI 추정 DRAM+NAND 웨이퍼 투입량 합산 · 실제 생산능력과 구분"/>
  <SupplyPanel title="DRAM bit 생산량" unit="십억 Gb" years={['2023','2024','2025E','2026E','2027E','2028E']} series={supplyDram} description="미래에셋 추정 · 2025년 이전 자료와 2026년 10월 전망 연결"/>
  <SupplyPanel title="NAND 생산능력" unit="월 천 장" years={['2025E','2026E']} series={supplyNand} description="Omdia·IBK 2025년 말 전망 표 기준"/>
  <SupplyPanel title="NAND 웨이퍼 생산량" unit="연간 백만 장" years={['2026E','2027E']} series={supplyNandRecent} description="Omdia 추정(조선비즈 인용) · bit 생산량 아님 · Micron·Kioxia 미확보"/>
  <SupplyPanel title="HBM 웨이퍼 투입능력" unit="월 천 장" years={['2025E','2026E','2027E']} series={supplyHbm} comparable={false} description="06.ai 종합 추정 · 연말/연평균 혼재로 증감률 산출 보류 · 실제 생산량 아님"/>
  <div className="panel"><h3>신규 팹 일정</h3><Table headers={['연도','기업','팹','제품','예상 단계']} rows={[[2026,'삼성전자','P4','DRAM·HBM','증설'],[2026,'SK하이닉스','M15X','DRAM·HBM','증설'],[2027,'삼성전자','P5','DRAM·NAND','장비 반입 전망'],[2027,'SK하이닉스','Y1','DRAM','2월 첫 클린룸 목표'],[2027,'Micron','ID1·퉁뤄','DRAM','초기 생산 전망'],[2028,'삼성전자','P5','DRAM·NAND','순차 가동 전망'],[2028,'SK하이닉스','M17','NAND','12월 첫 클린룸 목표'],[2028,'Micron','싱가포르','NAND','신규 생산 전망'],[2029,'SK하이닉스','Y2','DRAM·HBM','6월 첫 클린룸 목표'],[2033,'SK하이닉스','Y1~Y4','메모리','4개 팹 건설 완료 목표']]}/><p className="muted">클린룸 개방·장비 반입·웨이퍼 생산·판매 가능 출하는 서로 다른 단계입니다. 관련 공급 요인은 정성적 해석이며 팹별 기여량 확정치가 아닙니다.</p></div>
- <div className="panel"><h3>출처 및 데이터 한계</h3><div className="source-list">{[['미래에셋 2026.10.6 DRAM 전망','https://securities.miraeasset.com/bbs/download/2147584.pdf?attachmentId=2147584'],['미래에셋 과거 DRAM 전망','https://securities.miraeasset.com/bbs/download/2140784.pdf?attachmentId=2140784'],['Omdia NAND 전망 · 조선비즈 2026.8.30','https://biz.chosun.com/en/en-it/2026/08/30/GREE5FUOSZARPAMJYEDVY2DXJU/'],['IBK·Omdia NAND CAPA 2025.12.31','https://file.alphasquare.co.kr/media/pdfs/market-report/IT_IBKS20251231IBK%ED%88%AC%EC%9E%90%EC%A6%9D%EA%B6%8C.'],['HBM 투입능력 · 06.ai','https://06.ai/packs/ai-memory-balance/'],['SK하이닉스 공식 팹 투자 발표','https://news.skhynix.com/en/fab-facility-investment-2026/'],['TrendForce 팹 일정 2026.10.6','https://www.trendforce.com/news/2026/10/06/news-micron-sees-tighter-memory-supply-through-fy28-when-will-the-big-threes-new-capacity-arrive/']].map(([name,url])=><a key={url} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div><p className="muted">NAND bit 생산량 및 HBM bit 출하량의 기업별 일관된 원자료는 추가 확보 필요. HBM은 DRAM의 부분집합으로 합산 금지.</p></div>
+ <div className="panel"><h3>출처 및 데이터 한계</h3><div className="source-list">{[['TrendForce·KGI 2021~2027 DRAM/NAND 투입량 (그림 6·7)','https://www.scribd.com/document/1060598597/Radar-Monthly-%E5%8D%8A%E5%B0%8E%E9%AB%94%E7%94%A2%E6%A5%AD'],['미래에셋 2026.10.6 DRAM 전망','https://securities.miraeasset.com/bbs/download/2147584.pdf?attachmentId=2147584'],['미래에셋 과거 DRAM 전망','https://securities.miraeasset.com/bbs/download/2140784.pdf?attachmentId=2140784'],['Omdia NAND 전망 · 조선비즈 2026.8.30','https://biz.chosun.com/en/en-it/2026/08/30/GREE5FUOSZARPAMJYEDVY2DXJU/'],['IBK·Omdia NAND CAPA 2025.12.31','https://file.alphasquare.co.kr/media/pdfs/market-report/IT_IBKS20251231IBK%ED%88%AC%EC%9E%90%EC%A6%9D%EA%B6%8C.'],['HBM 투입능력 · 06.ai','https://06.ai/packs/ai-memory-balance/'],['SK하이닉스 공식 팹 투자 발표','https://news.skhynix.com/en/fab-facility-investment-2026/'],['TrendForce 팹 일정 2026.10.6','https://www.trendforce.com/news/2026/10/06/news-micron-sees-tighter-memory-supply-through-fy28-when-will-the-big-threes-new-capacity-arrive/']].map(([name,url])=><a key={url} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div><p className="muted">NAND bit 생산량 및 HBM bit 출하량의 기업별 일관된 원자료는 추가 확보 필요. HBM은 DRAM의 부분집합으로 합산 금지.</p></div>
  </>}
 
 class PageErrorBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
