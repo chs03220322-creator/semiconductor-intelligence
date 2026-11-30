@@ -894,6 +894,34 @@ const supplyHbm:SupplySeries[]=[
 {name:'SK하이닉스',values:[1.520,7.420,12.340,17.703,23.984,36.025],notes:[]},
 {name:'Micron',values:[0.272,2.231,6.484,7.638,11.303,17.112],notes:[]}
 ];
+const supplyTotal:SupplySeries[]=[
+{name:'삼성전자',values:[1158,1289,1016,1087,1069,1038,1095],notes:[]},
+{name:'SK하이닉스',values:[551,686,586,631,761,824,869],notes:[]},
+{name:'Micron',values:[525,522,412,457,463,488,531],notes:[]}
+];
+const fabCampuses=[
+['삼성전자','평택 고덕','P1~P4 운영·증설 / P5 건설 / P6 예정지','Samsung Electronics Pyeongtaek Campus South Korea','https://news.samsungsemiconductor.com/kr/'],
+['삼성전자','화성','기존 생산 캠퍼스','Samsung Semiconductor Hwaseong Campus South Korea','https://map.vlsi.kr/'],
+['삼성전자','용인 이동·남사','국가산단 계획 부지','Yongin Idong Namsa semiconductor national industrial complex South Korea','https://map.vlsi.kr/'],
+['SK하이닉스','이천','M10·M14·M16','SK hynix Icheon South Korea','https://map.vlsi.kr/'],
+['SK하이닉스','청주','M11·M12·M15·M15X / M17 클린룸 2028년 12월 목표','SK hynix Cheongju M15 South Korea','https://news.skhynix.com/en/fab-facility-investment-2026/'],
+['SK하이닉스','용인 원삼','Y1 건설 / Y2 클린룸 2029년 6월 목표','Yongin Semiconductor Cluster Wonsam South Korea','https://news.skhynix.com/en/fab-facility-investment-2026/'],
+['SK하이닉스','우시','DRAM 기존 거점','SK hynix Wuxi China','https://map.vlsi.kr/'],
+['Micron','보이시','ID1 신규 DRAM 팹','Micron Boise Idaho USA','https://www.micron.com/about/locations'],
+['Micron','히로시마','기존 DRAM 생산 거점','Micron Hiroshima Japan','https://www.micron.com/about/locations'],
+['Micron','타이중','기존 DRAM 생산 거점','Micron Taichung Taiwan','https://www.micron.com/about/locations'],
+['Micron','퉁뤄','생산 거점·확대 계획','Micron Tongluo Miaoli Taiwan','https://www.micron.com/about/locations'],
+['Micron','싱가포르','NAND 생산 거점·증설 계획','Micron Singapore manufacturing','https://www.micron.com/about/locations']
+];
+function FabCampusMaps(){
+ const [selected,setSelected]=useState(0);
+ const c=fabCampuses[selected];
+ return <section className="panel"><h3>글로벌 메모리 팹 · 캠퍼스 지도</h3><p className="muted">캠퍼스 선택 시 실제 지도 표시. 지도는 캠퍼스 중심이며 개별 팹 경계나 미래 건물 좌표를 추정하지 않습니다.</p>
+ <select aria-label="캠퍼스 선택" value={selected} onChange={e=>setSelected(Number(e.target.value))} style={{maxWidth:'100%',padding:'8px',background:'#142530',color:'#e2e8f0',border:'1px solid #38505e',borderRadius:6}}>{fabCampuses.map((v,i)=><option key={i} value={i}>{v[0]} · {v[1]}</option>)}</select>
+ <p>{c[2]}</p><iframe title={c[0]+' '+c[1]+' 캠퍼스 지도'} key={selected} loading="lazy" src={'https://maps.google.com/maps?q='+encodeURIComponent(c[3])+'&t=k&z=14&output=embed'} style={{width:'100%',height:340,border:0,borderRadius:8}} referrerPolicy="no-referrer-when-downgrade"/>
+ <p><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c[3])} target="_blank" rel="noreferrer">지도 새 창 열기</a> · <a href={c[4]} target="_blank" rel="noreferrer">공개 자료</a></p>
+ <h4>개별 팹 배치도 원자료</h4><p><a href="https://home.imeritz.com/include/resource/research/WorkFlow/20251114010337502K_02.pdf#page=23" target="_blank" rel="noreferrer">메리츠증권 2026 전망 23쪽 · 평택 P1~P6 및 청주 M11~M17 위성 배치도</a></p><p><a href="https://news.skhynix.co.kr/m15x/" target="_blank" rel="noreferrer">SK하이닉스 공식 청주 캠퍼스 단지도</a> · <a href="https://map.vlsi.kr/" target="_blank" rel="noreferrer">세계 반도체 시설 지도</a></p></section>
+}
 function SupplyPanel({title,unit,years,series,description,comparable=true}:{title:string;unit:string;years:string[];series:SupplySeries[];description:string;comparable?:boolean}){
  const [index,setIndex]=useState(years.length-1);
  const colors=['#68c5d4','#e6a85c','#9b8bea','#62bd8b','#e183a2'];
@@ -917,10 +945,12 @@ function SupplyPanel({title,unit,years,series,description,comparable=true}:{titl
 }
 function Supply(){return <>
  <Title eyebrow="07 / MEMORY SUPPLY" title="메모리 공급" desc="기업별 생산·출하 지표와 팹 증설을 비교합니다. 지표별 단위 및 전망 기준을 구분합니다."/>
+ <SupplyPanel title="전체 메모리 웨이퍼 투입량" unit="월 천 장" years={['2021','2022','2023','2024','2025','2026E','2027E']} series={supplyTotal} description="TrendForce·KGI 추정 DRAM+NAND 합산 · HBM 중복 제외 · 기존 확보 시계열, 최대 CAPA 및 완성 웨이퍼 생산량과 구분"/>
  <SupplyPanel title="DRAM bit 생산량" unit="십억 Gb" years={['2020','2021','2022','2023','2024','2025','2026E','2027E','2028E']} series={supplyDram} description="미래에셋 2026.4.13 표 3 및 2026.10.6 표 6 · 2026년 이후 전망"/>
  <SupplyPanel title="NAND bit 생산량" unit="십억 8Gb 환산 단위" years={['2020','2021','2022','2023','2024','2025','2026E','2027E','2028E']} series={supplyNand} description="미래에셋 2026.4.13 표 5 · 보고서 원수치(8Gb 환산 규모, 표기 단위 확인 필요)"/>
  <SupplyPanel title="HBM bit 출하량" unit="십억 Gb" years={['2023','2024','2025','2026E','2027E','2028E']} series={supplyHbm} description="iM증권 Stress Test 2026.11.04 표 13 · 과거 추정 및 2026년 이후 전망 · 출하량 기준"/>
  <p className="muted">HBM은 DRAM의 부분집합으로 중복 합산하지 않습니다. HBM 출하량과 DRAM 생산량은 별도 지표입니다.</p>
+ <FabCampusMaps/>
  <div className="panel"><h3>신규 팹 일정</h3><Table headers={['연도','기업','팹','제품','예상 단계']} rows={[[2026,'삼성전자','P4','DRAM·HBM','증설'],[2026,'SK하이닉스','M15X','DRAM·HBM','증설'],[2027,'삼성전자','P5','DRAM·NAND','장비 반입 전망'],[2027,'SK하이닉스','Y1','DRAM','2월 첫 클린룸 목표'],[2027,'Micron','ID1·퉁뤄','DRAM','초기 생산 전망'],[2028,'삼성전자','P5','DRAM·NAND','순차 가동 전망'],[2028,'SK하이닉스','M17','NAND','12월 첫 클린룸 목표'],[2028,'Micron','싱가포르','NAND','신규 생산 전망'],[2029,'SK하이닉스','Y2','DRAM·HBM','6월 첫 클린룸 목표'],[2033,'SK하이닉스','Y1~Y4','메모리','4개 팹 건설 완료 목표']]}/><p className="muted">클린룸 개방·장비 반입·웨이퍼 생산·판매 가능 출하는 서로 다른 단계입니다. 관련 공급 요인은 정성적 해석이며 팹별 기여량 확정치가 아닙니다.</p></div>
  <div className="panel"><h3>출처 및 데이터 한계</h3><div className="source-list">{[['iM증권 2026.11.04 Stress Test 표 13','https://file.alphasquare.co.kr/media/pdfs/market-report/%EB%B0%98%EB%8F%84%EC%B2%B4STRESS20261104iM%EC%A6%9D%EA%B6%8C.pdf'],['미래에셋 2026.4.13 DRAM·NAND 공급 전망 표 3·5','https://securities.miraeasset.com/bbs/download/2143836.pdf?attachmentId=2143836'],['미래에셋 2026.10.6 DRAM 전망','https://securities.miraeasset.com/bbs/download/2147584.pdf?attachmentId=2147584'],['미래에셋 과거 DRAM 전망','https://securities.miraeasset.com/bbs/download/2140784.pdf?attachmentId=2140784'],['Omdia NAND 전망 · 조선비즈 2026.8.30','https://biz.chosun.com/en/en-it/2026/08/30/GREE5FUOSZARPAMJYEDVY2DXJU/'],['IBK·Omdia NAND CAPA 2025.12.31','https://file.alphasquare.co.kr/media/pdfs/market-report/IT_IBKS20251231IBK%ED%88%AC%EC%9E%90%EC%A6%9D%EA%B6%8C.'],['HBM 투입능력 · 06.ai','https://06.ai/packs/ai-memory-balance/'],['SK하이닉스 공식 팹 투자 발표','https://news.skhynix.com/en/fab-facility-investment-2026/'],['TrendForce 팹 일정 2026.10.6','https://www.trendforce.com/news/2026/10/06/news-micron-sees-tighter-memory-supply-through-fy28-when-will-the-big-threes-new-capacity-arrive/']].map(([name,url])=><a key={url} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div><p className="muted">HBM은 기업별 bit 출하량 추정치를 사용하며 생산량과 구분합니다. HBM은 DRAM의 부분집합으로 합산 금지.</p></div>
  </>}
