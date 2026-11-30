@@ -5,7 +5,7 @@ import {
   TrendingUp, Wallet, X, Info
 } from 'lucide-react';
 
-type Section = 'overview'|'pricing'|'demand'|'capex'|'companies'|'market';
+type Section = 'overview'|'pricing'|'demand'|'capex'|'companies'|'market'|'supply';
 type Period = '3Y'|'4Y'|'5Y'|'6Y';
 
 const fomcMeetings=[
@@ -26,6 +26,7 @@ const menu:{id:Section;no:string;label:string;sub:string;icon:any}[]=[
   {id:'capex',no:'04',label:'빅테크 투자',sub:'주요 기업 설비투자',icon:Wallet},
   {id:'companies',no:'05',label:'기업 실적',sub:'반도체 주요 기업',icon:BarChart3},
   {id:'market',no:'06',label:'글로벌 금융시장',sub:'미국 증시·산업별 등락률',icon:TrendingUp},
+  {id:'supply',no:'07',label:'메모리 공급',sub:'생산량·팹 증설',icon:Layers3},
 ];
 
 const sources=[
@@ -884,6 +885,54 @@ function Market(){
  </>;
 }
 
+
+type SupplySeries={name:string;values:number[];notes:string[]};
+const supplyDram:SupplySeries[]=[
+{name:'삼성전자',values:[93.7,101.6,111.1,137.1,181.7,230.1],notes:['','공정 전환·기존 라인 활용','기존 라인 및 P4 초기 증설','P4 증설·HBM4 전환','P4 확대 및 P5 장비 반입 전망','P5 초기 가동·P4 증설 효과']},
+{name:'SK하이닉스',values:[56.1,64.5,84.7,113.2,136.9,168.6],notes:['','기존 라인 활용','M15X 초기 증설 계획','M15X 확대','M15X 확대·Y1 첫 클린룸 2월 목표','Y1 순차 양산 확대 전망']},
+{name:'Micron',values:[38.8,48.6,55.8,86,102.1,125.8],notes:['','기존 라인 활용','Fab16 증설 계획','1γ 공정 전환·Fab16 확대','ID1 및 퉁뤄 초기 생산 전망','ID1·퉁뤄 확대, 히로시마 신규 시설 초기 기여 가능']},
+{name:'CXMT',values:[5.3,13.1,23.3,35,42.1,55.4],notes:['','생산능력 확대 추정','생산능력 확대 추정','기존 설비 확대 추정','공정·설비 확대 전망','공정·설비 확대 전망']},
+{name:'Nanya',values:[3.3,3.3,4,5.3,5.7,6.9],notes:[]}
+];
+const supplyNand:SupplySeries[]=[
+{name:'삼성전자',values:[4.77,4.845],notes:['기존 라인 공정 전환 중심','기존 설비 활용·P5는 후속 가동 전망']},
+{name:'SK하이닉스·Solidigm',values:[2.79,2.865],notes:['기존 라인 활용','기존 설비 활용·M17은 2028년 12월 첫 클린룸 목표']},
+{name:'YMTC',values:[2.01,2.496],notes:['우한 3공장 초기 가동 전망','우한 3공장 생산 확대 전망']}
+];
+const supplyHbm:SupplySeries[]=[
+{name:'삼성전자',values:[170,180,250],notes:['연말 추정','P4 확대·HBM4 양산','HBM4 및 HBM4E 확대 전망']},
+{name:'SK하이닉스',values:[165,175,245],notes:['연말 범위 중간값','M15X 증설·HBM4 확대','M15X 및 Y1 순차 확대 전망']},
+{name:'Micron',values:[47.5,100,135],notes:['연말 범위 중간값','Fab16 확대','싱가포르 패키징 및 DRAM 공급 기반 확대 전망']}
+];
+function SupplyPanel({title,unit,years,series,description,comparable=true}:{title:string;unit:string;years:string[];series:SupplySeries[];description:string;comparable?:boolean}){
+ const [index,setIndex]=useState(years.length-1);
+ const colors=['#68c5d4','#e6a85c','#9b8bea','#62bd8b','#e183a2'];
+ const w=700,h=220,l=62,r=24,t=16,b=35;
+ const max=Math.max(1,...series.flatMap(item=>item.values));
+ const x=(i:number)=>l+i*(w-l-r)/Math.max(1,years.length-1);
+ const y=(v:number)=>h-b-v/max*(h-b-t);
+ const signed=(v:number)=>(v>0?'+':'')+Number(v.toFixed(3)).toLocaleString('ko-KR');
+ return <section className="panel"><h3>{title}</h3><p className="muted">{description} · {unit}</p>
+ <svg viewBox={'0 0 '+w+' '+h} style={{width:'100%',height:'auto',display:'block'}} role="img" aria-label={title}>
+ {Array.from({length:5},(_,i)=>{const v=max*i/4;return <g key={i}><line x1={l} x2={w-r} y1={y(v)} y2={y(v)} stroke="currentColor" opacity=".13"/><text x={l-8} y={y(v)+4} textAnchor="end" fontSize="12" fill="currentColor">{Number(v.toFixed(1))}</text></g>})}
+ {series.map((item,j)=><g key={item.name}>{item.values.slice(1).map((v,i)=><line key={i} x1={x(i)} y1={y(item.values[i])} x2={x(i+1)} y2={y(v)} stroke={colors[j%colors.length]} strokeWidth="3" strokeDasharray={years[i+1].includes('E')?'6 4':undefined}/>)}{item.values.map((v,i)=><circle key={i} cx={x(i)} cy={y(v)} r={index===i?5:3} fill={colors[j%colors.length]}/>)}</g>)}
+ <line x1={x(index)} x2={x(index)} y1={t} y2={h-b} stroke="currentColor" strokeDasharray="3 4" opacity=".5"/>
+ {years.map((year,i)=><g key={year} onClick={()=>setIndex(i)} style={{cursor:'pointer'}}><rect x={Math.max(0,x(i)-(w-l-r)/Math.max(1,years.length-1)/2)} y={0} width={(w-l-r)/Math.max(1,years.length-1)} height={h} fill="transparent"/><text x={x(i)} y={h-8} textAnchor="middle" fill="currentColor" fontSize="13">{year}</text></g>)}
+ </svg>
+ <div className="legend-row">{series.map((item,j)=><span key={item.name}><i style={{background:colors[j%colors.length]}}/>{item.name}</span>)}</div>
+ <div className="line-labels">{years.map((year,i)=><button type="button" key={year} className={i===index?'chosen':''} aria-pressed={i===index} onClick={()=>setIndex(i)}>{year}</button>)}</div>
+ <h4>{years[index]} · 기업별 변화</h4><div className="table-wrap"><table><thead><tr><th>기업</th><th>수량</th><th>전년 증감량</th><th>증감률</th><th>관련 공급 요인</th></tr></thead><tbody>{series.map((item,j)=>{const v=item.values[index],prev=item.values[index-1],delta=index>0&&comparable&&Number.isFinite(prev)?v-prev:null;return <tr key={item.name}><td style={{color:colors[j%colors.length]}}>{item.name}</td><td>{v.toLocaleString('ko-KR')}</td><td>{delta===null?'—':signed(delta)}</td><td>{delta===null||!prev?'—':signed(delta/prev*100)+'%'}</td><td>{item.notes[index]||'세부 요인 미확보'}</td></tr>})}</tbody></table></div>
+ </section>
+}
+function Supply(){return <>
+ <Title eyebrow="07 / MEMORY SUPPLY" title="메모리 공급" desc="기업별 생산·출하 지표와 팹 증설을 비교합니다. 지표별 단위 및 전망 기준을 구분합니다."/>
+ <SupplyPanel title="DRAM bit 생산량" unit="십억 Gb" years={['2023','2024','2025E','2026E','2027E','2028E']} series={supplyDram} description="미래에셋 추정 · 2025년 이전 자료와 2026년 10월 전망 연결"/>
+ <SupplyPanel title="NAND 웨이퍼 생산량" unit="연간 백만 장" years={['2026E','2027E']} series={supplyNand} description="Omdia 추정(조선비즈 인용) · bit 생산량 아님 · Micron·Kioxia 미확보"/>
+ <SupplyPanel title="HBM 웨이퍼 투입능력" unit="월 천 장" years={['2025E','2026E','2027E']} series={supplyHbm} comparable={false} description="06.ai 종합 추정 · 연말/연평균 혼재로 증감률 산출 보류 · 실제 생산량 아님"/>
+ <div className="panel"><h3>신규 팹 일정</h3><Table headers={['연도','기업','팹','제품','예상 단계']} rows={[[2026,'삼성전자','P4','DRAM·HBM','증설'],[2026,'SK하이닉스','M15X','DRAM·HBM','증설'],[2027,'삼성전자','P5','DRAM·NAND','장비 반입 전망'],[2027,'SK하이닉스','Y1','DRAM','2월 첫 클린룸 목표'],[2027,'Micron','ID1·퉁뤄','DRAM','초기 생산 전망'],[2028,'삼성전자','P5','DRAM·NAND','순차 가동 전망'],[2028,'SK하이닉스','M17','NAND','12월 첫 클린룸 목표'],[2028,'Micron','싱가포르','NAND','신규 생산 전망'],[2029,'SK하이닉스','Y2','DRAM·HBM','6월 첫 클린룸 목표'],[2033,'SK하이닉스','Y1~Y4','메모리','4개 팹 건설 완료 목표']]}/><p className="muted">클린룸 개방·장비 반입·웨이퍼 생산·판매 가능 출하는 서로 다른 단계입니다. 관련 공급 요인은 정성적 해석이며 팹별 기여량 확정치가 아닙니다.</p></div>
+ <div className="panel"><h3>출처 및 데이터 한계</h3><div className="source-list">{[['미래에셋 2026.10.6 DRAM 전망','https://securities.miraeasset.com/bbs/download/2147584.pdf?attachmentId=2147584'],['미래에셋 과거 DRAM 전망','https://securities.miraeasset.com/bbs/download/2140784.pdf?attachmentId=2140784'],['Omdia NAND 전망 · 조선비즈 2026.8.30','https://biz.chosun.com/en/en-it/2026/08/30/GREE5FUOSZARPAMJYEDVY2DXJU/'],['HBM 투입능력 · 06.ai','https://06.ai/packs/ai-memory-balance/'],['SK하이닉스 공식 팹 투자 발표','https://news.skhynix.com/en/fab-facility-investment-2026/'],['TrendForce 팹 일정 2026.10.6','https://www.trendforce.com/news/2026/10/06/news-micron-sees-tighter-memory-supply-through-fy28-when-will-the-big-threes-new-capacity-arrive/']].map(([name,url])=><a key={url} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div><p className="muted">NAND bit 생산량 및 HBM bit 출하량의 기업별 일관된 원자료는 추가 확보 필요. HBM은 DRAM의 부분집합으로 합산 금지.</p></div>
+ </>}
+
 class PageErrorBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
  state = {failed: false};
  static getDerivedStateFromError() { return {failed: true}; }
@@ -920,6 +969,7 @@ function App(){
   case'capex':return <Capex/>;
     case'companies':return <Companies/>;
   case'market':return <Market/>;
+  case'supply':return <Supply/>;
  }};
  return <div className="app-shell">
   <aside className={'sidebar '+(mobileOpen?'open':'')}>
