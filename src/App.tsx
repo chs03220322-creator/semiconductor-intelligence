@@ -365,7 +365,7 @@ function Overview({period,setPeriod,scoreConfig,onScoreConfigChange}:{period:Per
  const scores=calculateCycleScores(scoreConfig),aiDemandScore=scores.demandScore,priceMomentumScore=scores.priceScore,financialScore=scores.financialScore,inventoryScore=scores.inventoryScore,liveCycleScore=scores.totalScore;
  const monthlyScores=monthlyCycleScoreSeries(scoreConfig);
  const previousMonthDelta=monthlyScores[monthlyScores.length-1]?.scoreDelta;
- const previousMonthLabel=previousMonthDelta==null?'전월 비교 불가':`전월 대비 ${previousMonthDelta>0?'+':''}${previousMonthDelta}점`;
+ const previousMonthLabel=previousMonthDelta==null?'전월 비교 불가':previousMonthDelta===0?'+0점':`전월 대비 ${previousMonthDelta>0?'+':''}${previousMonthDelta}점`;
  const data=market.slice(-Number(period[0]));
  return <>
   <Title eyebrow="01 / CYCLE MONITOR" title="반도체 사이클 한눈에 보기" desc="AI·메모리 수요 전망, 공개 메모리 가격, 메모리 3사 실적과 공시 재고를 반영한 공개자료 기반 참고 지수입니다. 비공개 생산 데이터는 점수에서 제외합니다."/>
