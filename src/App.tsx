@@ -519,6 +519,8 @@ function Demand(){
  <p className="muted">이 페이지는 기관이 공개한 수요·출하·탑재량 전망 중심으로 구성했습니다. 토큰→bit 탄력성 가정, 자체 장기 예측, 중복 표와 계산식은 제거했습니다. 원자료의 전망치가 갱신되면 발표일과 기준연도를 함께 업데이트해야 합니다.</p>
  </>}
 function NasdaqTop10Panel(){ const [selected,setSelected]=useState('전체');
+ const [quarterCount,setQuarterCount]=useState(8);
+ const [picked,setPicked]=useState<{company:string;ticker:string;index:number;value:number;previous:number|null}|null>(null);
  // Quarter-end market capitalization snapshots, USD billions. Values are included only where the cited public quarterly ranking reports them.
  const periods=['23 Q1','23 Q2','23 Q3','23 Q4','24 Q1','24 Q2','24 Q3','24 Q4','25 Q1','25 Q2','25 Q3','25 Q4','26 Q1','26 Q2'];
  const series=[
@@ -532,10 +534,13 @@ function NasdaqTop10Panel(){ const [selected,setSelected]=useState('전체');
   {company:'Tesla',ticker:'TSLA',color:'#d5b66c',values:[656.42,829.67,794.2,789.93, null, null,835.81,1296,833.529,1020,1478,1580,1394,1579]}
  ];
  const active=series.filter(s=>selected==='전체'||s.company===selected);
+ const first=Math.max(0,periods.length-quarterCount);
+ const shownPeriods=periods.slice(first);
+ const shown=active.map(s=>({...s,values:s.values.slice(first)}));
  const chartW=980,chartH=370,left=88,right=24,top=30,bottom=58;
- const all=active.flatMap(s=>s.values.filter((v):v is number=>v!==null));
+ const all=shown.flatMap(s=>s.values.filter((v):v is number=>v!==null));
  const max=Math.max(...all,1)*1.08;
- const x=(i:number)=>left+i*(chartW-left-right)/(periods.length-1);
+ const x=(i:number)=>left+i*(chartW-left-right)/(Math.max(shownPeriods.length-1,1));
  const y=(v:number)=>top+(max-v)/max*(chartH-top-bottom);
  const fmt=(v:number)=>'$'+(v>=1000?(v/1000).toFixed(2)+'T':v.toFixed(0)+'B');
  return <div className="panel" style={{marginBottom:18}}>
@@ -543,16 +548,20 @@ function NasdaqTop10Panel(){ const [selected,setSelected]=useState('전체');
   <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',margin:'16px 0 10px'}}>
    <label className="muted" style={{fontSize:12}}>기업 선택</label>
    <select value={selected} onChange={e=>setSelected(e.target.value)} style={{background:'var(--panel-2)',color:'var(--text)',border:'1px solid var(--line)',borderRadius:8,padding:'7px 10px'}}><option value="전체">전체 기업</option>{series.map(s=><option key={s.company} value={s.company}>{s.company} ({s.ticker})</option>)}</select>
+   <label className="muted" htmlFor="quarter-range" style={{fontSize:12}}>표시 분기 {quarterCount}개</label>
+   <input id="quarter-range" aria-label="표시할 최근 분기 수" type="range" min={2} max={periods.length} step={1} value={quarterCount} onChange={e=>{setQuarterCount(Number(e.target.value));setPicked(null)}} style={{width:150,accentColor:'var(--accent,#68c5d4)'}}/>
+   <span className="muted" style={{fontSize:12}}>{shownPeriods[0]} ~ {shownPeriods[shownPeriods.length-1]}</span>
   </div>
   <div style={{width:'100%',overflowX:'auto'}}>
    <svg viewBox={`0 0 ${chartW} ${chartH}`} role="img" aria-label="빅테크 기업별 분기 말 시가총액 꺾은선 그래프" style={{width:'100%',minWidth:760,height:370,display:'block'}}>
     {[0,.25,.5,.75,1].map((t,i)=>{const v=max*t;return <g key={i}><line x1={left} x2={chartW-right} y1={y(v)} y2={y(v)} stroke="currentColor" opacity=".14" strokeDasharray="4 4"/><text x={left-9} y={y(v)+4} textAnchor="end" fontSize="11" fill="currentColor">{fmt(v)}</text></g>})}
-    {periods.map((p,i)=><text key={p} x={x(i)} y={chartH-22} textAnchor="middle" fontSize="10" fill="currentColor">{p}</text>)}
-    {active.map(s=>{const chunks:{i:number,v:number}[][]=[];let chunk:{i:number,v:number}[]=[];s.values.forEach((v,i)=>{if(v===null){if(chunk.length)chunks.push(chunk);chunk=[]}else chunk.push({i,v})});if(chunk.length)chunks.push(chunk);return <g key={s.company}>{chunks.map((pts,j)=><g key={j}><path d={pts.map((p,i)=>(i?'L':'M')+x(p.i)+','+y(p.v)).join(' ')} fill="none" stroke={s.color} strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"/>{pts.map(p=><g key={p.i}><circle cx={x(p.i)} cy={y(p.v)} r="4" fill={s.color} stroke="var(--panel)" strokeWidth="1.5"/><title>{s.company} ({s.ticker}) · {periods[p.i]} · {fmt(p.v)}</title></g>)}</g>)}</g>})}
+    {shownPeriods.map((p,i)=><text key={p} x={x(i)} y={chartH-22} textAnchor="middle" fontSize="10" fill="currentColor">{p}</text>)}
+    {shown.map(s=>{const chunks:{i:number,v:number}[][]=[];let chunk:{i:number,v:number}[]=[];s.values.forEach((v,i)=>{if(v===null){if(chunk.length)chunks.push(chunk);chunk=[]}else chunk.push({i,v})});if(chunk.length)chunks.push(chunk);return <g key={s.company}>{chunks.map((pts,j)=><g key={j}><path d={pts.map((p,i)=>(i?'L':'M')+x(p.i)+','+y(p.v)).join(' ')} fill="none" stroke={s.color} strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"/>{pts.map(p=><g key={p.i}><circle cx={x(p.i)} cy={y(p.v)} r={picked?.company===s.company&&picked.index===first+p.i?7:5} fill={s.color} stroke="var(--panel)" strokeWidth="1.5" role="button" tabIndex={0} aria-label={`${s.company} ${shownPeriods[p.i]} 시가총액 상세`} style={{cursor:"pointer"}} onClick={()=>{const originalIndex=first+p.i;setPicked({company:s.company,ticker:s.ticker,index:originalIndex,value:p.v,previous:originalIndex>0?series.find(item=>item.company===s.company)?.values[originalIndex-1]??null:null})}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();const originalIndex=first+p.i;setPicked({company:s.company,ticker:s.ticker,index:originalIndex,value:p.v,previous:originalIndex>0?series.find(item=>item.company===s.company)?.values[originalIndex-1]??null:null})}}}/><title>{s.company} ({s.ticker}) · {shownPeriods[p.i]} · {fmt(p.v)}</title></g>)}</g>)}</g>})}
    </svg>
   </div>
+  {picked&&<div role="status" aria-live="polite" style={{margin:"10px 0",padding:"10px 12px",border:"1px solid var(--border)",borderRadius:10,fontSize:13}}><b>{picked.company} ({picked.ticker}) · {periods[picked.index]}</b><div>시가총액 {fmt(picked.value)} · 전 분기 대비 {picked.previous===null?"비교 데이터 없음":`${picked.value-picked.previous>=0?"+":""}${fmt(Math.abs(picked.value-picked.previous))} (${((picked.value-picked.previous)/picked.previous*100)>=0?"+":""}${((picked.value-picked.previous)/picked.previous*100).toFixed(2)}%)`}</div></div>}
   <div className="legend-row">{active.map(s=><span key={s.company}><i style={{background:s.color}}/>{s.company}</span>)}</div>
-  <div className="chart-hint">세로축 단위: USD. T=조 달러, B=십억 달러. 각 점은 해당 분기 말 시가총액(USD 십억)이며, 연결선은 확인된 분기 사이에만 표시합니다. 과거 분기 상위 시가총액 표에 값이 수록되지 않은 기간은 공란으로 두었습니다. 이 자료는 분기별 전체 종목 시계열 원자료가 아니라 분기 말 공개 스냅샷을 취합한 것이므로, 누락 구간을 0 또는 추정치로 해석하면 안 됩니다.</div>
+  <div className="chart-hint">세로축 단위: USD. T=조 달러, B=십억 달러. 각 타점을 클릭하거나 Enter 키로 선택하면 기업명, 시가총액, 직전 분기 대비 변화액·변화율을 확인할 수 있습니다. 각 점은 해당 분기 말 시가총액(USD 십억)이며, 연결선은 확인된 분기 사이에만 표시합니다. 과거 분기 상위 시가총액 표에 값이 수록되지 않은 기간은 공란으로 두었습니다. 이 자료는 분기별 전체 종목 시계열 원자료가 아니라 분기 말 공개 스냅샷을 취합한 것이므로, 누락 구간을 0 또는 추정치로 해석하면 안 됩니다.</div>
  </div>
 }
 function Capex(){return <>
@@ -833,35 +842,23 @@ function Market(){
  const benchmark=quotes['^GSPC']?.change;
  return <><Title eyebrow="08 / GLOBAL MARKET PULSE" title="글로벌 금융시장 & 산업별 강세 지도" desc="미국 주요 지수·빅테크·산업별 대표 종목·국채 금리를 한 화면에서 확인합니다. 초록은 상승, 빨강은 하락이며 모든 주가 수치는 전일 종가 기준 등락률입니다."/>
  <NasdaqTop10Panel/>
- <section className="panel market-panel" style={{marginBottom:18,border:"1px solid var(--border)"}}>
-  <div className="panel-head"><div><h3>Nasdaq-100 투자 후보 TOP 3</h3><p>밸류에이션 · 구조적 수요 · 영업이익 성장성 · 재무 리스크를 함께 평가한 선별 의견</p></div><span className="pill blue">2026.11.25 기준</span></div>
-  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:12}}>
-   <article style={{padding:16,border:"1px solid var(--border)",borderRadius:12,background:"var(--surface-2,rgba(127,127,127,.06))"}}>
-    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><span className="pill blue">1위 · 최우선 검토</span><b style={{fontSize:22}}>GOOGL</b></div>
-    <h4 style={{margin:"12px 0 6px"}}>Alphabet</h4>
-    <p style={{margin:"0 0 10px",fontSize:13}}>AI를 검색·광고·클라우드·자체 TPU까지 직접 수익화하는 플랫폼 기업</p>
-    <div style={{display:"grid",gap:5,fontSize:12}}><div><b>밸류에이션</b> · TTM P/E 14.6배</div><div><b>실적 모멘텀</b> · Q3 매출 <span className="tone-up">+25%</span>, 영업이익 <span className="tone-up">+30%</span></div><div><b>수요 근거</b> · Google Cloud 매출 <span className="tone-up">+103%</span>, AI 인프라 수요 강세</div></div>
-    <p style={{fontSize:12,margin:"10px 0 0",color:"var(--muted,#888)"}}>핵심 위험: AI 검색 전환에 따른 기존 광고 모델 잠식, 반독점 규제, 대규모 AI CAPEX</p>
-    <a href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm" target="_blank" rel="noreferrer" style={{fontSize:12}}>Q3 2026 공식 실적 ↗</a> · <a href="https://www.morningstar.com/stocks/an-undervalued-stock-buy-that-even-warren-buffett-likes" target="_blank" rel="noreferrer" style={{fontSize:12}}>Morningstar 가치평가 ↗</a>
-   </article>
-   <article style={{padding:16,border:"1px solid var(--border)",borderRadius:12,background:"var(--surface-2,rgba(127,127,127,.06))"}}>
-    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><span className="pill">2위 · AI 반도체 공급망</span><b style={{fontSize:22}}>AMAT</b></div>
-    <h4 style={{margin:"12px 0 6px"}}>Applied Materials</h4>
-    <p style={{margin:"0 0 10px",fontSize:13}}>선단 로직·DRAM·HBM 패키징 투자 확대의 장비 수혜 기업</p>
-    <div style={{display:"grid",gap:5,fontSize:12}}><div><b>밸류에이션</b> · TTM P/E 27.7배, Morningstar 4성·공정가치 $570 (11/20)</div><div><b>실적 모멘텀</b> · FY26 Q4 매출 <span className="tone-up">+53% YoY</span></div><div><b>수요 근거</b> · 회사는 2027년 WFE 시장 <span className="tone-up">+30% 초과 성장</span> 전망</div></div>
-    <p style={{fontSize:12,margin:"10px 0 0",color:"var(--muted,#888)"}}>핵심 위험: 반도체 설비투자 사이클, 중국 수출규제, 고객사 팹 증설 지연</p>
-    <a href="https://ir.appliedmaterials.com/static-files/14fd85ae-ff29-4756-879c-c899da301ae6" target="_blank" rel="noreferrer" style={{fontSize:12}}>FY26 Q4 실적발표 자료 ↗</a> · <a href="https://www.morningstar.com/stocks/applied-materials-earnings-recap-strong-results-guidance-point-solid-year-ahead" target="_blank" rel="noreferrer" style={{fontSize:12}}>Morningstar 가치평가 ↗</a>
-   </article>
-   <article style={{padding:16,border:"1px solid var(--border)",borderRadius:12,background:"var(--surface-2,rgba(127,127,127,.06))"}}>
-    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><span className="pill">3위 · 메모리 성장 수혜</span><b style={{fontSize:22}}>MU</b></div>
-    <h4 style={{margin:"12px 0 6px"}}>Micron Technology</h4>
-    <p style={{margin:"0 0 10px",fontSize:13}}>HBM·서버 DRAM·고성능 SSD 수요 확대에 직접 노출</p>
-    <div style={{display:"grid",gap:5,fontSize:12}}><div><b>밸류에이션</b> · TTM P/E 8.4배 (11/24)</div><div><b>실적 모멘텀</b> · FY26 매출 $133.2B vs FY25 $37.4B</div><div><b>수요 근거</b> · FY27 Q1 매출 가이던스 $61.5B ± $1.5B</div></div>
-    <p style={{fontSize:12,margin:"10px 0 0",color:"var(--muted,#888)"}}>핵심 위험: 메모리 가격·공급 증설에 따른 이익 변동성. 낮은 PER을 정상화 이익 기준으로 재검증 필요</p>
-    <a href="https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Fiscal-Fourth-Quarter-and-Full-Year-2026-Results/default.aspx" target="_blank" rel="noreferrer" style={{fontSize:12}}>FY26 공식 실적·가이던스 ↗</a>
-   </article>
+ <section className="panel market-panel" style={{marginBottom:12}}>
+  <div className="panel-head"><div><h3>Nasdaq-100 투자 후보 TOP 5</h3><p>가치평가 · AI 수요 · 이익 성장성 · 리스크를 고려한 정성적 검토 순위</p></div><span className="pill blue">2026.11.25 기준</span></div>
+  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))",gap:8}}>
+   {[
+    {rank:1,ticker:"GOOGL",name:"Alphabet",reason:"검색·광고·클라우드와 자체 AI 인프라 수익화",risk:"반독점·AI CAPEX"},
+    {rank:2,ticker:"AMAT",name:"Applied Materials",reason:"선단공정·HBM·패키징 장비 투자 수혜",risk:"설비투자 사이클"},
+    {rank:3,ticker:"MU",name:"Micron",reason:"HBM·서버 DRAM·기업용 SSD 수요 확대",risk:"메모리 가격 변동"},
+    {rank:4,ticker:"MSFT",name:"Microsoft",reason:"Azure·기업용 AI 서비스 수익화 기반",risk:"AI 투자 대비 수익률"},
+    {rank:5,ticker:"AMZN",name:"Amazon",reason:"AWS·자체 AI 칩·클라우드 성장 기회",risk:"CAPEX·유통 마진"}
+   ].map(item=><article key={item.ticker} style={{padding:"10px 12px",border:"1px solid var(--border)",borderRadius:10,background:"var(--surface-2,rgba(127,127,127,.06))"}}>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:6}}><span style={{fontSize:12,color:"var(--muted,#888)"}}>{item.rank}위</span><b style={{fontSize:16}}>{item.ticker}</b></div>
+    <div style={{fontSize:12,fontWeight:600,marginTop:3}}>{item.name}</div>
+    <p style={{fontSize:12,margin:"6px 0 4px",lineHeight:1.4}}>{item.reason}</p>
+    <small style={{fontSize:11,color:"var(--muted,#888)"}}>위험: {item.risk}</small>
+   </article>)}
   </div>
-  <div style={{marginTop:12,fontSize:12,color:"var(--muted,#888)"}}>선정 기준: Nasdaq-100 편입 여부 확인 후 최신 공시 실적, 시장 수요 방향, 이익 성장 가시성, Morningstar의 가치평가 및 최근 밸류에이션을 종합. P/E는 2026.11.24 종가 기준 TTM 수치이며, 서로 다른 회계연도·업종의 배수를 단순 비교하지 않습니다. 순위는 수익률 보장이나 개인별 매수 권유가 아닌 분석 우선순위입니다.</div>
+  <p className="muted" style={{fontSize:11,margin:"8px 0 0"}}>기존 1~3위 유지, 4~5위는 정성적 후보 추가. 실시간 저평가 순위나 기대수익률 보장은 아니며 가격·실적 갱신 시 재평가가 필요합니다.</p>
  </section>
  <div className="market-toolbar"><div><span className="market-live-dot"/><b>시장 데이터</b><small>{updated?'최근 확인 '+updated+' (한국시간)':'데이터 확인 중'}</small></div><button className="market-refresh" onClick={()=>void load()} disabled={loading}><Activity size={14}/>{loading?'업데이트 중':'새로고침'}</button></div>
  {error&&<div className="market-warning"><Info size={15}/>{error} · 시세 제공처의 접속 정책에 따라 일부 브라우저에서 제한될 수 있습니다.</div>}
