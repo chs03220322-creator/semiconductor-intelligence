@@ -901,24 +901,28 @@ const supplyTotal:SupplySeries[]=[
 ];
 const fabCampuses=[
 ['삼성전자','평택 고덕','P1~P4 운영·증설 / P5 건설 / P6 예정지','Samsung Electronics Pyeongtaek Campus South Korea','https://news.samsungsemiconductor.com/kr/'],
-['SK하이닉스','청주','M11·M12·M15·M15X / M17 클린룸 2028년 12월 목표','SK hynix Cheongju M15 South Korea','https://news.skhynix.com/en/fab-facility-investment-2026/'],
+['SK하이닉스','청주','M11·M12·M15·M15X / M17 계획','SK hynix Cheongju M15 South Korea','https://news.skhynix.com/en/fab-facility-investment-2026/'],
+['SK하이닉스','이천','M10·M14·M16','SK hynix Icheon South Korea','https://news.skhynix.co.kr/'],
 ];
-const fabLayouts:Record<number,{name:string,x:number,y:number,w:number,h:number,cap:number|null,future?:boolean,estimate?:boolean}[]>={
-0:[{name:'P1',x:55,y:8,w:38,h:18,cap:null},{name:'P2',x:55,y:30,w:38,h:18,cap:null},{name:'P3',x:55,y:52,w:38,h:18,cap:null},{name:'P4',x:55,y:74,w:38,h:18,cap:155,estimate:true},{name:'P6',x:7,y:10,w:38,h:38,cap:null,future:true},{name:'P5',x:7,y:54,w:38,h:38,cap:300,future:true,estimate:true}],
-1:[{name:'M17',x:28,y:8,w:44,h:22,cap:null,future:true},{name:'M15',x:5,y:43,w:40,h:25,cap:null},{name:'M15X',x:52,y:43,w:43,h:25,cap:90,estimate:true}],
+type FabMapItem={name:string,cap:number|null,label:string,detail:string,future?:boolean};
+const fabLayouts:Record<number,FabMapItem[]>={
+0:[{name:'P1',cap:90,label:'NAND 90K',detail:'하나증권 2026.11, 4Q26F; DRAM 별도'},{name:'P2',cap:60,label:'NAND 60K',detail:'하나증권 2026.11, 4Q26F; DRAM·파운드리 별도'},{name:'P3',cap:20,label:'NAND 20K',detail:'하나증권 2026.11, 4Q26F; DRAM 별도'},{name:'P4',cap:155,label:'DRAM 155K',detail:'삼성증권 2026.4 증설 계획 합계; NAND 별도 20K (하나증권 4Q26F)'},{name:'P5-1',cap:300,label:'300K 계획',detail:'머니투데이 2026.6; 2028 가동 예상',future:true},{name:'P5-2',cap:300,label:'300K 계획',detail:'머니투데이 2026.6; 2029 가동 예상',future:true},{name:'P6',cap:null,label:'미확보',detail:'최종 CAPA 미확보',future:true}],
+1:[{name:'M11',cap:18,label:'NAND 18K',detail:'하나증권 2026.11, 4Q26F'},{name:'M12',cap:30,label:'NAND 30K',detail:'하나증권 2026.11, 4Q26F'},{name:'M15',cap:65,label:'NAND 65K',detail:'하나증권 2026.11, 4Q26F'},{name:'M15X',cap:80,label:'DRAM 80K 계획',detail:'삼성증권 2026.4 및 머니투데이 2026.6'},{name:'M17',cap:null,label:'미확보',detail:'신규 계획',future:true}],
+2:[{name:'M10',cap:null,label:'미확보',detail:'개별 최신 CAPA 미확보'},{name:'M14',cap:22,label:'NAND 22K',detail:'하나증권 2026.11, 4Q26F; DRAM 별도'},{name:'M16',cap:50,label:'50K (2024 자료)',detail:'SMIC 2024.6 공장별 생산량 추정; 최신 수치 아님'}],
 };
 function FabLayout({index}:{index:number}){
- const items=fabLayouts[index];if(!items)return <p className="muted">개별 팹의 검증된 배치 및 생산능력 자료 미확보 · 임의 위치를 표시하지 않습니다.</p>;
- return <div style={{margin:'12px 0'}}><h4>공개 배치도 참고 모식도 (정확한 좌표 미검증)</h4><div style={{position:'relative',aspectRatio:'1.65',background:'#101d29',border:'1px solid #38505e',borderRadius:8}}>
- {items.map(f=>{const t=Math.min(1,(f.cap??0)/300);const color=f.cap===null?'#a7b0bc':`rgb(${Math.round(88+167*t)},${Math.round(135-34*t)},${Math.round(255-154*t)})`;return <div key={f.name} style={{position:'absolute',left:f.x+'%',top:f.y+'%',width:f.w+'%',height:f.h+'%',display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center',boxSizing:'border-box',border:'2px '+(f.future?'dashed':'solid')+' '+color,borderRadius:5,color,background:'#182735',fontWeight:700,fontSize:'clamp(10px, 2.5vw, 15px)'}}>{f.name} ({f.cap===null?'미공개':f.cap+'K'+(f.estimate?'E':'')})</div>})}</div>
- <div style={{height:8,marginTop:10,borderRadius:4,background:'linear-gradient(90deg,#5887ff,#b36ce5,#ff6565)'}}/><div style={{display:'flex',justifyContent:'space-between'}}><small>0K</small><small>150K</small><small>300K 이상</small></div><p className="muted">단위: 월 천 장(K). E=추정, 점선=신규 계획. 실제 위성사진 위 좌표가 아니며 위치·방향·크기는 검증되지 않은 개념도입니다. P4는 삼성증권 2026.4 로드맵 DRAM 155K 합산(별도 NAND 10K), P5는 머니투데이 2026.6 보도 팹1 계획 300K (팹2 별도 300K), M15X는 그로쓰리서치 2026.11 최대 90K 추정. 모두 계획/최대 CAPA이며 실제 생산량 아님. P1~P3 개별 최신 수치는 미검증.</p><p><a href="https://www.bondweb.co.kr/Data/20265/28/menu01/ratingSK_902231.pdf" target="_blank" rel="noreferrer">SK증권 증설 및 평택 배치도</a> · <a href="https://ssl.pstatic.net/imgstock/upload/research/company/1714112184724.pdf" target="_blank" rel="noreferrer">DS투자증권 청주 배치도</a> · <a href="https://chiplets.ru/fabs/" target="_blank" rel="noreferrer">기존 팹 참고 추정치</a></p></div>
+ const items=fabLayouts[index]??[];
+ const color=(v:number|null)=>{if(v===null)return '#a7b0bc';const t=Math.max(0,Math.min(1,v/300));const a=t<=.5?[88,135,255]:[179,108,229],b=t<=.5?[179,108,229]:[255,101,101],u=t<=.5?t*2:(t-.5)*2;return 'rgb('+a.map((n,i)=>Math.round(n+(b[i]-n)*u)).join(',')+')';};
+ return <div style={{margin:'12px 0'}}><h4>팹별 생산능력 색상 지도 · 개념 배치</h4><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:8,background:'#101d29',padding:10,borderRadius:8}}>
+ {items.map(f=><div key={f.name} title={f.detail} style={{minHeight:78,padding:8,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',border:'2px '+(f.future?'dashed':'solid')+' '+color(f.cap),borderRadius:6,background:'#182735',color:color(f.cap),fontWeight:700}}><span>{f.name} ({f.label})</span><small style={{fontWeight:400,color:'#d3dce5'}}>{f.detail}</small></div>)}</div>
+ <div style={{height:8,marginTop:10,borderRadius:4,background:'linear-gradient(90deg,#5887ff,#b36ce5,#ff6565)'}}/><div style={{display:'flex',justifyContent:'space-between'}}><small>0K</small><small>150K</small><small>300K 이상</small></div><p className="muted">월 천 장(K), 추정 CAPA. 색상은 표시된 제품 또는 계획 수치 기준이며 전체 팹 생산능력 순위가 아닙니다. 서로 다른 시점·제품 수치는 합산하지 않습니다. 회색=미확보, 점선=신규 계획. 위치·크기와 실제 위성사진 좌표는 일치하지 않는 개념도입니다.</p><p><a href="https://file.hanaw.com/download/research/FileServer/WEB/industry/industry/2026/11/11/Semi_Indepth_261112_F.pdf" target="_blank" rel="noreferrer">하나증권 2026.11 표 8</a> · <a href="https://github.com/ChoiInYeol/SNUSMIC-Portfolio/blob/main/data/silver/reports/markdown/2024-06-07_equity-research-%EC%BC%80%EC%9D%B4%EC%94%A8.md" target="_blank" rel="noreferrer">SMIC 2024.6</a></p></div>
 }
 function FabCampusMaps(){
  const [selected,setSelected]=useState(0);
  const safeIndex=Number.isInteger(selected)&&selected>=0&&selected<fabCampuses.length?selected:0;
  const c=fabCampuses[safeIndex];
  const [showMap,setShowMap]=useState(false);
- return <section className="panel"><h3>글로벌 메모리 팹 · 캠퍼스 지도</h3><p className="muted">삼성전자·SK하이닉스 중 개별 팹 배치도와 일부 생산능력 자료를 함께 확보한 캠퍼스만 표시합니다.</p>
+ return <section className="panel"><h3>글로벌 메모리 팹 · 캠퍼스 지도</h3><p className="muted">삼성전자 평택 및 SK하이닉스 청주·이천 팹별 공개 추정 CAPA를 표시합니다.</p>
  <select aria-label="캠퍼스 선택" value={safeIndex} onChange={e=>{setSelected(Number(e.target.value));setShowMap(false);}} style={{maxWidth:'100%',padding:'8px',background:'#142530',color:'#e2e8f0',border:'1px solid #38505e',borderRadius:6}}>{fabCampuses.map((v,i)=><option key={i} value={i}>{v[0]} · {v[1]}</option>)}</select>
  <p>{c[2]}</p><FabLayout index={safeIndex}/><button type="button" className="top-sheet-link" onClick={()=>setShowMap(v=>!v)} aria-expanded={showMap}>{showMap?"위성지도 닫기":"위성지도 열기"}</button>{showMap&&<iframe title={c[0]+' '+c[1]+' 캠퍼스 지도'} key={selected} loading="lazy" src={'https://maps.google.com/maps?q='+encodeURIComponent(c[3])+'&t=k&z=14&output=embed'} style={{width:'100%',height:340,border:0,borderRadius:8}} referrerPolicy="no-referrer-when-downgrade"/>}
  <p><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c[3])} target="_blank" rel="noreferrer">지도 새 창 열기</a> · <a href={c[4]} target="_blank" rel="noreferrer">공개 자료</a></p>
