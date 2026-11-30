@@ -693,11 +693,21 @@ function Companies(){return <>
  <div className="panel"><h3>향후 5년 전망 산정 기준</h3><Notice>음영은 공개 리포트·시장 데이터에 실제 기재된 최소~최대 범위이며, 여러 기관의 추정치가 존재하는 연도만 표시합니다. 2029~2031은 공신력 있는 비교 가능 범위를 확인하지 못해 기존 장기 시나리오 선만 표시하고 음영은 넣지 않았습니다. Micron FY2027~FY2028 매출은 S&P Global 기반 컨센서스 범위로 음영 표시합니다. 영업이익은 Visible Alpha의 매출총이익률·영업비용으로 산출한 근사치이며 영업이익 범위는 공개 확인되지 않아 음영을 표시하지 않습니다. 삼성전자·SK하이닉스·Micron의 회계연도와 추정 기준은 서로 다를 수 있습니다.</Notice>
  <Sources items={['Mirae Asset Securities · Samsung Electronics · 2026-10-30','Samsung Securities · Samsung Electronics · 2026-10-08','Mirae Asset Securities · SK hynix · 2026-11','S&P Global Market Intelligence · Micron consensus estimates · 2026-11-18']}/></div>
  <div className="panel"><h3>최근 분기 실적 · 출처</h3><Sources items={['Samsung Electronics · 1Q26 실적','Samsung Electronics · 2Q26 실적','Samsung Electronics · 3Q26 실적','SK hynix · 1Q26 실적','SK hynix · 2Q26 실적','SK hynix · 3Q26 실적','Micron · FY2026 Q1 실적','Micron · FY2026 Q2 실적','Micron · FY2026 Q4 및 연간 실적']}/></div>
- <TrendPanel title="AI 공급망 핵심기업 실적 · 메모리 업체와 별도 비교" series={[
-  {name:'TSMC annual revenue · CY',unit:'USD bn',data:tsmcAnnual},  {name:'TSMC quarterly revenue · CY26',unit:'USD bn / quarter',data:[{year:'1Q26',value:35.9},{year:'2Q26',value:44.6},{year:'3Q26',value:46.72}]},
-  {name:'NVIDIA annual revenue · FY',unit:'USD bn',data:nvidiaAnnual},
-  {name:'NVIDIA quarterly revenue · FY27',unit:'USD bn / quarter',data:nvidiaQuarterly}
- ]} note="TSMC 연간은 CY, NVIDIA 연간은 FY(1월 말 종료)입니다. TSMC 2026 YTD는 1~3Q 합계, NVIDIA FY27 YTD는 Q1~Q3 합계 $293.636B입니다. GAAP 기준 actual이며 TSMC는 TIFRS 연결 기준, NVIDIA는 US GAAP 기준입니다. 통화·회계기간이 다른 기업의 수치를 합산해 순위를 만들지 않습니다." source={['TSMC · 2025 Annual Report','TSMC · 3Q26 실적','NVIDIA · FY2026 full-year results','NVIDIA · 1Q FY2027 results','NVIDIA · 2Q FY2027 results','NVIDIA · 3Q FY2027 실적']}/>
+ <div className="panel">
+  <div className="panel-head"><div><h3>TSMC · NVIDIA 매출 비교</h3><p className="muted">동일 그래프에서 기업별 추이 비교 · 단위 USD bn</p></div><Pill tone="blue">통합 그래프</Pill></div>
+  <h4>연간 매출 · TSMC CY / NVIDIA FY</h4>
+  <MultiLineChart label="TSMC and NVIDIA annual revenue USD billions" height={245} series={[
+   {name:"TSMC · CY",unit:"USD bn",data:tsmcAnnual},
+   {name:"NVIDIA · FY",unit:"USD bn",data:nvidiaAnnual}
+  ]}/>
+  <h4 style={{marginTop:18}}>최근 분기 매출 · 2026년</h4>
+  <MultiLineChart label="TSMC and NVIDIA quarterly revenue USD billions" height={245} series={[
+   {name:"TSMC · CY2026",unit:"USD bn",data:[{year:"Q1",value:35.9},{year:"Q2",value:44.6},{year:"Q3",value:46.72}]},
+   {name:"NVIDIA · FY2027",unit:"USD bn",data:nvidiaQuarterly.map((p,i)=>({year:"Q"+(i+1),value:p.value}))}
+  ]}/>
+  <Notice>연간 비교는 TSMC의 CY(달력 연도)와 NVIDIA의 FY(1월 말 종료 회계연도)를 구분합니다. 분기 그래프는 각 기업의 해당 회계연도 1~3분기를 분기 순서대로 비교하며 정확한 달력상 기간은 일치하지 않습니다. 실적을 합산하거나 동일한 결산 기간으로 해석하지 마세요.</Notice>
+  <Sources items={['TSMC · 2025 Annual Report','TSMC · 3Q26 실적','NVIDIA · FY2026 full-year results','NVIDIA · 1Q FY2027 results','NVIDIA · 2Q FY2027 results','NVIDIA · 3Q FY2027 실적']}/>
+ </div>
  <Cycles/>
  </>}
 function Cycles(){ 
