@@ -148,10 +148,6 @@ const pricesNandTlc1tb=[
  {year:'Feb 26',value:25.07},{year:'Mar 26',value:29.02},{year:'Apr 26',value:30.70},{year:'May 26',value:31.26},
  {year:'Jun 26',value:32.43},{year:'Jul 26',value:32.49},{year:'Aug 26',value:32.90},{year:'Sep 26',value:33.48}
 ];
-const supplierCapex=[
-  {company:'Samsung Electronics',period:'3Q26',quarter:'₩29.0T',ytd:'₩56.9T',definition:'전사 CAPEX; DS 3Q ₩27.2T, 1~3Q ₩52.8T'},
-  {company:'Micron',period:'FY2026 Q4',quarter:'$10.77B',ytd:'$27.37B',definition:'Net CAPEX; FY2026 누계'}
-];
 const FX_USDKRW=1344.23; // 2026-11-25 reference mid-market rate
 // 공개자료 기반 사이클 점수. 내부 수율·웨이퍼 투입·고객 재고·계약 ASP는 점수에서 제외한다.
 type ScoreConfig={demandWeight:number;dramShare:number;avgMomentumShare:number};
