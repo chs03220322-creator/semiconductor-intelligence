@@ -1,0 +1,10 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const ids = ['overview','pricing','demand','capex','companies','cycles','market'];
+for (const id of ids) assert.match(app, new RegExp("id:'" + id + "'"), 'Missing dashboard section: ' + id);
+assert.equal((app.match(/no:'0[1-7]'/g) || []).length, 7, 'Expected seven navigation entries');
+assert.match(app, /PageErrorBoundary/, 'Page-level error isolation must be retained');
+assert.match(app, /fetchJson/, 'Market transport must use shared fetch utility');
+assert.match(app, /setInterval\(\(\)=>void load\(\),300000\)/, 'Market refresh schedule changed');
+console.log('Dashboard structural invariants: PASS');
