@@ -1,0 +1,161 @@
+
+/* The original charts use wrapped legends. Keep these four interactive
+   controls together, with an overflow fallback for large text settings. */
+.semi-company-controls {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px;
+}
+.semi-company-controls > button {
+  flex: 0 0 auto;
+  min-height: 32px;
+  white-space: nowrap;
+}
+@media (max-width: 500px) {
+  .semi-company-controls { gap: 4px; }
+  .semi-company-controls > button {
+    gap: 4px !important;
+    padding-inline: 5px !important;
+    font-size: 11px !important;
+  }
+  .semi-company-controls > button > i {
+    width: 6px !important;
+    height: 6px !important;
+  }
+}
+
+.semi-financial-period {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  margin:8px 0; font-size:12px; font-variant-numeric:tabular-nums;
+}
+.semi-financial-period button {
+  min-height:32px; padding:4px 9px; border:1px solid var(--line); border-radius:7px;
+  background:#19303b; color:inherit;
+}
+.semi-financial-period button:disabled { opacity:.45; }
+.semi-financial-axes {
+  display:flex; align-items:start; justify-content:space-between; gap:8px;
+  margin:2px 1px; font-size:11px; font-weight:700;
+}
+.semi-financial-axes span:first-child { color:#91b9ff; }
+.semi-financial-axes span:last-child { color:#9dd9cf; text-align:right; }
+.semi-financial-plot { width:100%; touch-action:pan-y pinch-zoom; cursor:grab; user-select:none; }
+.semi-financial-plot:active { cursor:grabbing; }
+
+/* Non-interactive price tag anchored near the active chart point. */
+.semi-financial-plot,.line-plot { position:relative; }
+.semi-point-label {
+  position:absolute; z-index:2; pointer-events:none;
+  left:clamp(min(50%,86px),var(--point-x),max(50%,calc(100% - 86px)));
+  top:var(--point-y); transform:translate(-50%,calc(-100% - 7px));
+  width:max-content; max-width:min(100%,172px); box-sizing:border-box;
+  border:1px solid var(--point-color); border-radius:7px;
+  padding:4px 6px; background:#0b1a27; color:#f3f8ff;
+  font-size:11px; font-weight:750; line-height:1.3; text-align:center; overflow-wrap:anywhere;
+  box-shadow:0 2px 6px #0006;
+}
+.semi-point-label[data-below=true] { transform:translate(-50%,8px); }
+.semi-market-point-overlay { position:absolute; inset:0 0 0 57px; pointer-events:none; }
+@media(max-width:760px){.semi-market-point-overlay { left:51px; }}
+
+.memory-outlook-sources details { margin-top:10px; }
+.memory-outlook-sources summary { cursor:pointer; color:#bce5f5; font-weight:700; min-height:28px; }
+.memory-outlook-table { overflow-x:auto; max-width:100%; }
+.memory-outlook-table table { min-width:525px; width:100%; }
+.memory-outlook-sources a { color:#bce5f5; text-underline-offset:2px; }
+.memory-outlook-sources li { margin:5px 0; }
+
+/* Price scores are a single comparison row, including on narrow phones. */
+[data-semi-sheet="pricing"] .stats-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+[data-semi-sheet="pricing"] .stats-grid.three > .stat {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  [data-semi-sheet="pricing"] .stats-grid.three { gap: 5px; }
+  [data-semi-sheet="pricing"] .stats-grid.three > .stat {
+    padding: 8px 5px;
+  }
+  [data-semi-sheet="pricing"] .stats-grid.three > .stat span,
+  [data-semi-sheet="pricing"] .stats-grid.three > .stat small {
+    font-size: 11px;
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+  [data-semi-sheet="pricing"] .stats-grid.three > .stat strong {
+    font-size: clamp(.875rem, 4.6vw, 1.125rem);
+    line-height: 1.2;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.semi-supply-values { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.75rem; margin:8px 0; }
+.semi-supply-plot { position:relative; }
+.semi-supply-plot svg { width:100%; height:auto; display:block; cursor:crosshair; touch-action:pan-y pinch-zoom; }
+.semi-supply-basis { font-size:.75rem; color:#bed2e2; margin:2px 0 5px; }
+
+/* Price vs. rate switch sits to the right of the chart badge, also on phones. */
+.semi-price-chart-actions {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px; flex:0 0 auto; min-width:0;
+}
+.semi-price-rate-toggle {
+  min-height:36px; padding:4px 10px; border:1px solid #52778f;
+  border-radius:7px; color:#d9eefa; background:#162d3d;
+  font-size:.875rem; font-weight:700; white-space:nowrap;
+}
+.semi-price-rate-toggle[aria-pressed="true"] {
+  background:#a4e6dc; color:#102f32; border-color:#a4e6dc;
+}
+.semi-price-rate-toggle:focus-visible { outline:2px solid #b6fff0; outline-offset:2px; }
+@media (max-width:760px) {
+  .semi-price-chart-actions { width:100%; }
+}
+
+.semi-rate-window { display:grid; gap:4px; padding:8px 10px 4px; }
+.semi-rate-window-row,.semi-rate-window-move { display:flex; align-items:center; gap:5px; }
+.semi-rate-window-row { flex-wrap:wrap; font-size:.75rem; }
+.semi-rate-window-row small { color:#bfd2e1; margin-left:auto; }
+.semi-rate-window button { min-height:30px;padding:3px 8px;border:1px solid #45697b;border-radius:6px;background:#172c3c;color:#e0edf8;font-size:.75rem; }
+.semi-rate-window button[aria-pressed=true] { background:#a4e6dc;color:#102f32; }
+.semi-rate-window button:disabled { opacity:.42; }
+.semi-rate-window input { flex:1;min-width:0;accent-color:#a4e6dc; }
+.line-plot[data-rate-pan=true] { touch-action:pan-y pinch-zoom; user-select:none; cursor:grab; }
+.line-plot[data-rate-pan=true]:active { cursor:grabbing; }
+.line-chart[data-price-rate=true] .line-y-axis { position:relative; display:block; }
+.line-chart[data-price-rate=true] .line-y-axis span { position:absolute;right:0;top:10%;transform:translateY(-50%); }
+.line-chart[data-price-rate=true] .line-y-axis span:nth-child(2) { top:43%; }
+.line-chart[data-price-rate=true] .line-y-axis span:nth-child(3) { top:76%; }
+
+.semi-point-heading,.semi-point-detail,.semi-price-point-lines,.semi-price-point-lines > * { display:block; }
+.semi-point-detail { margin-top:2px; font-weight:600; color:#dbe9f5; }
+.semi-price-point-lines { line-height:1.4; }
+.semi-price-actual { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 8px; }
+.semi-zoom-workspace { min-width:0; }
+.semi-zoom-toolbar {
+  display:flex; justify-content:flex-end; align-items:center; gap:9px;
+  margin:0 6px 8px; color:#bfcedb; font-size:.75rem;
+}
+.semi-zoom-toolbar small { font-size:inherit; }
+.semi-zoom-controls {
+  display:flex; align-items:center; gap:2px; border:1px solid #426471;
+  padding:2px; border-radius:8px; background:#102735;
+}
+.semi-zoom-controls button {
+  display:grid; place-items:center; min-width:36px; min-height:35px; border:0;
+  border-radius:5px; color:#d8eee9; background:#1d3847; font-size:.8rem; font-weight:720; cursor:pointer;
+}
+.semi-zoom-controls button:disabled { opacity:.42; cursor:default; }
+.semi-zoom-controls .semi-zoom-level { min-width:52px; background:transparent; font-variant-numeric:tabular-nums; }
+.semi-zoom-viewport { width:100%; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; }
+.semi-zoom-viewport:focus-visible { outline:2px solid #a3e2cb; outline-offset:-2px; }
+.semi-zoom-canvas { max-width:none; }
+.semi-zoom-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.semi-embed{width:100%;min-width:0;display:flow-root}
+.semi-embed .content{padding-inline:clamp(10px,3vw,24px)}
+.semi-zoom-workspace .content{min-width:0}

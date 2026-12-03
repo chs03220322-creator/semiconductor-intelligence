@@ -1,3 +1,13 @@
+type SupplySeries={name:string;values:number[];notes:string[]};
+import {SheetView} from './semi/sheet-view';
+import {priceRateDomain,priceRateWindow} from './semi/price-rate-window';
+import {SupplyPanel} from './semi/supply-panel';
+import {MemoryComparePanel as DeskMemoryComparePanel} from './semi/memory-compare-panel';
+import {ChartPointLabel} from './semi/chart-point-label';
+import {formatPriceChange,formatPricePoint,formatRateAxis,formatSeriesPoint,isUsdPriceSeries,orderPriceMonths,previousPriceRates} from './semi/chart-point-format';
+import type {MemoryFinancialSeries} from './semi/financial-axis';
+import {makeMemoryOutlook,memoryActual2026} from './semi/memory-outlook-data';
+import {MemoryOutlookSources} from './semi/memory-outlook-sources';
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Activity, BarChart3, CalendarDays, ExternalLink,
@@ -273,17 +283,7 @@ function findPreviousPeriodPoint(data:any[],point:any){
 function yoyChange(current:number|undefined,previous:number|undefined){
  return typeof current==='number'&&Number.isFinite(current)&&typeof previous==='number'&&Number.isFinite(previous)&&previous!==0?(current/previous-1)*100:null;
 }
-function priceChangeCell(data:{year:string;value:number}[],period:string,kind:'delta'|'rate'){
- const index=data.findIndex(point=>point.year===period);
- const current=data[index],previous=index>0?data[index-1]:null;
- if(!current||!previous||!Number.isFinite(current.value)||!Number.isFinite(previous.value)||previous.value===0)return <span className="price-change-na">—</span>;
- const delta=current.value-previous.value;
- const rate=delta/previous.value*100;
- const tone=delta>0?'up':delta<0?'down':'flat';
- const sign=delta>0?'+':delta<0?'−':'';
- const label=kind==='delta'?sign+'₩'+Math.round(Math.abs(delta)*FX_USDKRW).toLocaleString('ko-KR'):(rate>0?'+':'')+rate.toFixed(1)+'%';
- return <span className={'price-change '+tone}>{label}</span>;
-}
+
 
 function LineChart({data,keyName,label,height=220,comparisonData}:{data:any[];keyName:string;label:string;height?:number;comparisonData?:any[]}){
  const [selected,setSelected]=useState<number|null>(null);
@@ -322,14 +322,26 @@ function LineChart({data,keyName,label,height=220,comparisonData}:{data:any[];ke
   {!isScore&&<small>{visibleLabel} · {fmt(min)}–{fmt(max)}</small>}
  </div>
 }
-function MultiLineChart({series,label,height=220,zeroBaseline=true,normalizeToFirst=false,waferDemand=false}:{series:{name:string;unit:string;data:{year:string;value:number}[]}[];label:string;height?:number;zeroBaseline?:boolean;normalizeToFirst?:boolean;waferDemand?:boolean}){
+function MultiLineChart({series,label,height=220,zeroBaseline=true,normalizeToFirst=false,waferDemand=false,showPointLabel=false,priceRate=false}:{series:{name:string;unit:string;data:{year:string;value:number}[]}[];label:string;height?:number;zeroBaseline?:boolean;normalizeToFirst?:boolean;waferDemand?:boolean;showPointLabel?:boolean;priceRate?:boolean}){
  const [selected,setSelected]=useState<{series:number;period:string}|null>(null);
  const [activeSeriesIndex,setActiveSeriesIndex]=useState(0);
  const [focusSeries,setFocusSeries]=useState<number|null>(null);
- const periods=Array.from(new Set(series.flatMap(item=>item.data.map(point=>point.year))));
- const aligned=series.map(item=>{const byPeriod=new Map(item.data.map(point=>[point.year,point.value]));const first=item.data.find(point=>Number.isFinite(point.value)&&point.value!==0)?.value||1;return {...item,byPeriod,first,plotByPeriod:new Map(item.data.map(point=>[point.year,normalizeToFirst?point.value/first*100:point.value]))};});
- const values=aligned.flatMap(item=>periods.map(period=>item.plotByPeriod.get(period)).filter((value):value is number=>value!==undefined&&Number.isFinite(value)));
- const min=zeroBaseline&&!normalizeToFirst?Math.min(0,...values):Math.min(...values),max=Math.max(...values),range=max-min||1;
+ const [rateSpan,setRateSpan]=useState(6);
+ const [rateFrom,setRateFrom]=useState<number|null>(null);
+ const rateDrag=useRef<{id:number;x:number;y:number}|null>(null);
+ const suppressClick=useRef(false);
+ const seenPeriods=Array.from(new Set(series.flatMap(item=>item.data.map(point=>point.year))));
+ const allPeriods=series.length>0&&series.every(item=>isUsdPriceSeries(item.unit))?orderPriceMonths(seenPeriods):seenPeriods;
+ const window=priceRateWindow(allPeriods.length,rateSpan,rateFrom);
+ const periods=priceRate?allPeriods.slice(window.from,window.to):allPeriods;
+ const movePriceWindow=(from:number)=>{
+  const next=priceRateWindow(allPeriods.length,rateSpan,from);
+  setRateFrom(next.from);
+ };
+ const aligned=series.map(item=>{const byPeriod=new Map(item.data.map(point=>[point.year,point.value]));const first=item.data.find(point=>Number.isFinite(point.value)&&point.value!==0)?.value||1;return {...item,byPeriod,first,plotByPeriod:priceRate?previousPriceRates(allPeriods,byPeriod):new Map(item.data.map(point=>[point.year,normalizeToFirst?point.value/first*100:point.value]))};});
+ const values=(priceRate&&focusSeries!==null?aligned.filter((_,i)=>i===focusSeries):aligned).flatMap(item=>periods.map(period=>item.plotByPeriod.get(period)).filter((value):value is number=>value!==undefined&&Number.isFinite(value)));
+ const domain=priceRate?priceRateDomain(values,window.maxStart===0):null;
+ const min=domain?.min??(zeroBaseline&&!normalizeToFirst?Math.min(0,...values):Math.min(...values)),max=domain?.max??Math.max(...values),range=max-min||1;
  const top=10,bottom=76;
  const x=(i:number)=>periods.length<=1?50:8+i*84/(periods.length-1);
  const y=(v:number)=>top+(max-v)/range*(bottom-top);
@@ -338,23 +350,70 @@ function MultiLineChart({series,label,height=220,zeroBaseline=true,normalizeToFi
  const activeValue=selected&&activeSeries?activeSeries.byPeriod.get(selected.period):undefined;
  const activeIndexValue=selected&&activeSeries?activeSeries.plotByPeriod.get(selected.period):undefined;
  const selectedPeriodIndex=selected?periods.indexOf(selected.period):-1;
- const previous=selected&&activeSeries?periods.slice(0,selectedPeriodIndex).reverse().map(period=>({year:period,value:activeSeries.byPeriod.get(period)})).find(point=>point.value!==undefined):null;
+ const previous=selected&&activeSeries?allPeriods.slice(0,allPeriods.indexOf(selected.period)).reverse().map(period=>({year:period,value:activeSeries.byPeriod.get(period)})).find(point=>point.value!==undefined&&Number.isFinite(point.value)):null;
  const delta=activeValue!==undefined&&previous?.value!==undefined?activeValue-previous.value:null;
  const deltaPct=delta!==null&&previous?.value?delta/previous.value*100:null;
  const signed=(v:number)=>v>0?'+':'';
  const fmt=(v:number,unit:string)=>unit.toLowerCase().includes('usd')?'$'+v.toFixed(2):v.toLocaleString('ko-KR',{maximumFractionDigits:2});
  const selectPoint=(si:number,period:string)=>{setActiveSeriesIndex(si);setSelected({series:si,period})};
- return <div className="line-chart" style={{minHeight:height+100}}>
+ const unitIsPrice=series.length>0&&series.every(item=>isUsdPriceSeries(item.unit));
+ const pricePoint=unitIsPrice&&selected&&activeSeries&&activeValue!==undefined&&(!priceRate||activeIndexValue!==undefined&&selectedPeriodIndex>=0)
+   ?formatPricePoint(selected.period,activeSeries.name,activeValue,previous):null;
+ const axis=(v:number)=>priceRate?formatRateAxis(v):normalizeToFirst?v.toFixed(0):fmt(v,series[0]?.unit||'');
+ return <div className="line-chart" data-price-rate={priceRate||undefined} style={{minHeight:height+100}}>
 
+  {priceRate&&<div className="semi-rate-window" role="group" aria-label="상승률 그래프 기간">
+    <div className="semi-rate-window-row"><span>기간</span>
+      {[[3,'3개월'],[6,'6개월'],[Number.MAX_SAFE_INTEGER,'전체']].map(([size,label])=><button key={label} type="button" aria-pressed={rateSpan===size}
+        onClick={()=>{setRateSpan(Number(size));setRateFrom(null)}}>{label}</button>)}
+      <small aria-live="polite">{periods[0]} ~ {periods.at(-1)}</small>
+    </div>
+    {window.maxStart>0&&<div className="semi-rate-window-move">
+      <button type="button" aria-label="이전 기간" disabled={window.from===0} onClick={()=>movePriceWindow(window.from-1)}>‹</button>
+      <input type="range" min={0} max={window.maxStart} step={1} value={window.from}
+        aria-label="기간 이동" aria-valuetext={periods[0]+' ~ '+periods.at(-1)} onChange={event=>movePriceWindow(Number(event.target.value))}/>
+      <button type="button" aria-label="다음 기간" disabled={window.from===window.maxStart} onClick={()=>movePriceWindow(window.from+1)}>›</button>
+    </div>}
+  </div>}
   <div className="chart-value-callout" aria-live="polite" style={{minHeight:42,display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',fontSize:12}}>
-  {selected&&activeSeries&&activeValue!==undefined?<><b style={{color:colors[selected.series%colors.length]}}>{activeSeries.name} · {selected.period}</b><strong>{fmt(activeValue,activeSeries.unit)} {activeSeries.unit}</strong><span className={'tone-'+(deltaPct===null?'flat':deltaPct>0?'up':deltaPct<0?'down':'flat')}>{previous&&delta!==null&&deltaPct!==null?'이전 시점 대비 '+signed(delta)+fmt(Math.abs(delta),activeSeries.unit)+' '+activeSeries.unit+' ('+signed(deltaPct)+deltaPct.toFixed(1)+'%)':'이전 비교 시점 없음'}</span>{waferDemand&&<small>2026년 대비 {(()=>{const base=activeSeries.byPeriod.get('2026');return base?((activeValue/base-1)*100).toFixed(1)+'%':'비교 불가'})()}</small>}{normalizeToFirst&&activeIndexValue!==undefined&&<small>지수 {activeIndexValue.toFixed(1)}</small>}</>:<span>타점을 누르면 해당 계열의 수치와 이전 시점 대비 증감량·증감률이 표시됩니다.</span>}
+  {unitIsPrice?(pricePoint&&selected&&activeSeries&&activeValue!==undefined?<>
+    <span className="semi-price-point-lines">
+     <b style={{color:colors[selected.series%colors.length]}}>{pricePoint.heading}</b>
+     <span className={'tone-'+(deltaPct===null?'flat':deltaPct>0?'up':deltaPct<0?'down':'flat')}>{pricePoint.detail}</span>
+    </span>
+    {!priceRate&&<span className="semi-price-actual"><strong>{fmt(activeValue,activeSeries.unit)} {activeSeries.unit}</strong>
+     {normalizeToFirst&&activeIndexValue!==undefined&&<small>지수 {activeIndexValue.toFixed(1)}</small>}</span>}
+   </>:<span>{priceRate?'제품별 직전 공개 시점 대비 증감률 (%) · 비교값이 없는 달은 비워둡니다.':'타점을 누르면 가격과 직전 공개 시점 대비 변화율이 표시됩니다.'}</span>):selected&&activeSeries&&activeValue!==undefined?<><b style={{color:colors[selected.series%colors.length]}}>{activeSeries.name} · {selected.period}</b><strong>{fmt(activeValue,activeSeries.unit)} {activeSeries.unit}</strong><span className={'tone-'+(deltaPct===null?'flat':deltaPct>0?'up':deltaPct<0?'down':'flat')}>{isUsdPriceSeries(activeSeries.unit)?formatPriceChange(selected.period,activeValue,previous):previous&&delta!==null&&deltaPct!==null?'이전 시점 대비 '+signed(delta)+fmt(Math.abs(delta),activeSeries.unit)+' '+activeSeries.unit+' ('+signed(deltaPct)+deltaPct.toFixed(1)+'%)':'이전 비교 시점 없음'}</span>{waferDemand&&<small>2026년 대비 {(()=>{const base=activeSeries.byPeriod.get('2026');return base?((activeValue/base-1)*100).toFixed(1)+'%':'비교 불가'})()}</small>}{normalizeToFirst&&activeIndexValue!==undefined&&<small>지수 {activeIndexValue.toFixed(1)}</small>}</>:<span>타점을 누르면 해당 계열의 수치와 이전 시점 대비 증감량·증감률이 표시됩니다.</span>}
   </div>
-  <div className="line-plot"><div className="line-y-axis"><span>{normalizeToFirst?max.toFixed(0):fmt(max,series[0]?.unit||'')}</span><span>{normalizeToFirst?((max+min)/2).toFixed(0):fmt((max+min)/2,series[0]?.unit||'')}</span><span>{normalizeToFirst?min.toFixed(0):fmt(min,series[0]?.unit||'')}</span></div>
-   <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={label}>
-    {aligned.map((item,si)=>{let drawing=false;const path=periods.map((period,i)=>{const value=item.plotByPeriod.get(period);if(value===undefined||!Number.isFinite(value)){drawing=false;return null;}const command=(drawing?'L':'M')+x(i)+','+y(value);drawing=true;return command;}).filter(Boolean).join(' ');return <g key={item.name} opacity={focusSeries!==null&&focusSeries!==si?0.18:1} style={{pointerEvents:focusSeries!==null&&focusSeries!==si?'none':'auto'}}><path d={path} fill="none" stroke={colors[si%colors.length]} strokeWidth="2.4" vectorEffect="non-scaling-stroke"/>{periods.map((period,pi)=>{const value=item.plotByPeriod.get(period);if(value===undefined||!Number.isFinite(value))return null;const active=selected?.series===si&&selected.period===period;return <g key={period} onClick={()=>selectPoint(si,period)} style={{cursor:'pointer'}}><circle cx={x(pi)} cy={y(value)} r="5" fill="transparent" pointerEvents="all"/><circle cx={x(pi)} cy={y(value)} r={active?2.8:1.8} fill={colors[si%colors.length]} stroke={active?'#fff0c7':'#101a23'} strokeWidth=".7" vectorEffect="non-scaling-stroke" pointerEvents="none"/></g>})}</g>})}
+  <div className="line-plot" data-rate-pan={priceRate&&window.maxStart>0||undefined}
+   onPointerDown={event=>{
+    suppressClick.current=false;
+    if(priceRate&&window.maxStart>0&&event.isPrimary&&event.button===0)
+      rateDrag.current={id:event.pointerId,x:event.clientX,y:event.clientY};
+   }}
+   onPointerUp={event=>{
+    const drag=rateDrag.current;
+    if(!drag||drag.id!==event.pointerId)return;
+    rateDrag.current=null;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(Math.abs(dx)<24||Math.abs(dx)<=Math.abs(dy))return;
+    suppressClick.current=true;
+    const step=Math.max(1,Math.round(Math.abs(dx)*periods.length/Math.max(1,event.currentTarget.clientWidth)));
+    movePriceWindow(window.from+(dx>0?-step:step));
+   }}
+   onPointerCancel={()=>{rateDrag.current=null}}
+   onClickCapture={event=>{if(suppressClick.current){suppressClick.current=false;event.stopPropagation()}}}>
+   <div className="line-y-axis"><span>{axis(max)}</span><span>{axis((max+min)/2)}</span><span>{axis(min)}</span></div>
+   <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={priceRate?'월별 가격 증감률 · '+(series.length===2?'DRAM':'NAND'):label}>
+    {priceRate&&min<=0&&max>=0&&<line x1="8" x2="92" y1={y(0)} y2={y(0)} stroke="#aec1d9" opacity=".55" strokeDasharray="4 4" vectorEffect="non-scaling-stroke"/>}
+    {aligned.map((item,si)=>{let drawing=false;const path=periods.map((period,i)=>{const value=item.plotByPeriod.get(period);if(value===undefined||!Number.isFinite(value)){drawing=false;return null;}const command=(drawing?'L':'M')+x(i)+','+y(value);drawing=true;return command;}).filter(Boolean).join(' ');return <g key={item.name} opacity={focusSeries!==null&&focusSeries!==si?0.18:1} style={{pointerEvents:focusSeries!==null&&focusSeries!==si?'none':'auto'}}><path d={path} fill="none" stroke={colors[si%colors.length]} strokeWidth="2.4" vectorEffect="non-scaling-stroke"/>{periods.map((period,pi)=>{const value=item.plotByPeriod.get(period);if(value===undefined||!Number.isFinite(value))return null;const active=selected?.series===si&&selected.period===period;return <g key={period} data-point-period={period} data-point-series={si} onClick={()=>selectPoint(si,period)} style={{cursor:'pointer'}}><circle cx={x(pi)} cy={y(value)} r="5" fill="transparent" pointerEvents="all"/><circle cx={x(pi)} cy={y(value)} r={active?2.8:1.8} fill={colors[si%colors.length]} stroke={active?'#fff0c7':'#101a23'} strokeWidth=".7" vectorEffect="non-scaling-stroke" pointerEvents="none"/></g>})}</g>})}
    </svg>
+   {showPointLabel&&selected&&activeSeries&&activeValue!==undefined&&activeIndexValue!==undefined&&selectedPeriodIndex>=0&&
+    <div className="semi-market-point-overlay"><ChartPointLabel x={x(selectedPeriodIndex)} y={y(activeIndexValue)} flipAt={28}
+      color={colors[selected.series%colors.length]}
+      text={pricePoint?.heading??formatSeriesPoint(selected.period,activeSeries.name,activeValue,activeSeries.unit,previous)} detail={pricePoint?.detail}/></div>}
   </div>
-  <div className="line-labels">{periods.map(period=><button type="button" key={period} className={selected?.period===period?'chosen':''} onClick={()=>{const si=selected?.series??activeSeriesIndex;if(aligned[si]?.byPeriod.has(period))selectPoint(si,period);}}>{period}</button>)}</div>
+  <div className="line-labels">{periods.map(period=><button type="button" key={period} className={selected?.period===period?'chosen':''} onClick={()=>{const si=selected?.series??activeSeriesIndex;if(aligned[si]?.plotByPeriod.has(period))selectPoint(si,period);else if(priceRate)setSelected(null);}}>{period}</button>)}</div>
   <div className="legend-row">{series.map((item,i)=><button type="button" key={item.name} onClick={()=>{setActiveSeriesIndex(i);setFocusSeries(focusSeries===i?null:i);setSelected(null)}} aria-pressed={focusSeries===i} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 7px',border:'1px solid '+(focusSeries===i?'#66899a':'transparent'),borderRadius:5,background:focusSeries===i?'#1b2b36':'transparent',color:'inherit',font:'inherit',cursor:'pointer'}}><i style={{background:colors[i%colors.length]}}/>{item.name}</button>)}</div>
  </div>
 }
@@ -405,11 +464,10 @@ function Overview({period,setPeriod,scoreConfig,onScoreConfigChange}:{period:Per
  </>;
 }
 function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
+ const [dramRate,setDramRate]=useState(false);
+ const [nandRate,setNandRate]=useState(false);
  const scores=calculateCycleScores(scoreConfig);
- const {ddr5,dram8,nand}=scores;
- const allPriceSeries=[pricesDdr5_16,pricesDram8,pricesNand,pricesNandTlc512,pricesNandTlc1tb];
- const monthlyPeriods=Array.from(new Set(allPriceSeries.flatMap(data=>data.map(x=>x.year))));
- const valueAt=(data:{year:string;value:number}[],period:string,_unit:'chip'|'wafer'='chip')=>{const item=data.find(x=>x.year===period);return item?'₩'+Math.round(item.value*FX_USDKRW).toLocaleString('ko-KR'):'—';};
+ const {nand}=scores;
  return <>
  <Title eyebrow="02 / PRODUCT PRICING" title="메모리 제품별 가격" desc="DRAM과 NAND를 각각 하나의 월별 꺾은선 그래프로 통합했습니다. 계약가격·제품 규격·단위를 구분하고 실제 공개된 월별 데이터만 표시합니다."/>
  <div className="panel">
@@ -419,16 +477,10 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
    <Stat label="NAND 가격 점수" value={Math.round(nand.score)+" / 100"} sub="NAND 128Gb MLC 기준가격"/>
    <Stat label="통합 가격 점수" value={scores.priceScore+" / 100"} sub={`DRAM ${scoreConfig.dramShare}% · NAND ${100-scoreConfig.dramShare}%`}/>
   </div>
-  <Table headers={['가격 지표','관측구간 월평균','최근 월','개별 점수','점수 반영 비중']} rows={[
-   ['DDR5 16Gb',<span className={'tone-'+(ddr5.avgMonthly>0?'up':ddr5.avgMonthly<0?'down':'flat')}>{ddr5.avgMonthly.toFixed(1)}%</span>,<span className={'tone-'+(ddr5.latestMonthly>0?'up':ddr5.latestMonthly<0?'down':'flat')}>{ddr5.latestMonthly.toFixed(1)}%</span>,ddr5.score.toFixed(0),'DRAM 내 60%'],
-   ['DDR4 8Gb',<span className={'tone-'+(dram8.avgMonthly>0?'up':dram8.avgMonthly<0?'down':'flat')}>{dram8.avgMonthly.toFixed(1)}%</span>,<span className={'tone-'+(dram8.latestMonthly>0?'up':dram8.latestMonthly<0?'down':'flat')}>{dram8.latestMonthly.toFixed(1)}%</span>,dram8.score.toFixed(0),'DRAM 내 40%'],
-   ['NAND 128Gb MLC',<span className={'tone-'+(nand.avgMonthly>0?'up':nand.avgMonthly<0?'down':'flat')}>{nand.avgMonthly.toFixed(1)}%</span>,<span className={'tone-'+(nand.latestMonthly>0?'up':nand.latestMonthly<0?'down':'flat')}>{nand.latestMonthly.toFixed(1)}%</span>,String(Math.round(nand.score)),`통합 내 ${100-scoreConfig.dramShare}%`]
-  ]}/>
-  <Notice>사이클 점수 산식은 기존과 동일하게 DDR5 16Gb·DDR4 8Gb·NAND 128Gb MLC 기준을 유지합니다. 새로 추가한 TLC 시계열은 가격 비교용 그래프에 포함하되, 점수에 중복 반영하지 않습니다.</Notice>
  </div>
  <div className="panel">
-  <div className="panel-head"><div><h3>DRAM 월별 가격</h3><p className="muted">USD/chip · DDR5 16Gb와 DDR4 8Gb · 2025년 10월~2026년 10월</p></div><Pill tone="blue">DRAM 통합 그래프</Pill></div>
-  <MultiLineChart label="DRAM monthly contract prices: DDR5 16Gb and DDR4 8Gb, USD per chip" height={225} zeroBaseline={false} series={[
+  <div className="panel-head"><div><h3>{dramRate?'DRAM 월별 상승률':'DRAM 월별 가격'}</h3><p className="muted">{dramRate?'직전 공개 시점 대비 증감률 (%) · DDR5 16Gb와 DDR4 8Gb':'USD/chip · DDR5 16Gb와 DDR4 8Gb · 2025년 10월~2026년 10월'}</p></div><div className="semi-price-chart-actions"><Pill tone="blue">DRAM 통합 그래프</Pill><button className="semi-price-rate-toggle" type="button" aria-pressed={dramRate} onClick={()=>setDramRate(value=>!value)}>상승률</button></div></div>
+  <MultiLineChart priceRate={dramRate} showPointLabel label="DRAM monthly contract prices: DDR5 16Gb and DDR4 8Gb, USD per chip" height={225} zeroBaseline={false} series={[
    {name:'DDR5 16Gb (2G×8)',unit:'USD/chip',data:pricesDdr5_16},
    {name:'DDR4 8Gb (1G×8)',unit:'USD/chip',data:pricesDram8}
   ]}/>
@@ -436,27 +488,14 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
   <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','산업부 · 2026년 10월 수출입 동향','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이']}/>
  </div>
  <div className="panel">
-  <div className="panel-head"><div><h3>NAND 월별 가격</h3><p className="muted">제품별 단위가 달라 각 시계열의 최초 공개월을 100으로 환산한 가격지수</p></div><Pill tone="blue">NAND 통합 그래프</Pill></div>
-  <MultiLineChart label="NAND monthly contract price index: MLC 128Gb, TLC 512Gb and TLC 1Tb" height={235} zeroBaseline={false} normalizeToFirst series={[
+  <div className="panel-head"><div><h3>{nandRate?'NAND 월별 상승률':'NAND 월별 가격'}</h3><p className="muted">{nandRate?'제품별 직전 공개 시점 대비 증감률 (%)':'제품별 단위가 달라 각 시계열의 최초 공개월을 100으로 환산한 가격지수'}</p></div><div className="semi-price-chart-actions"><Pill tone="blue">NAND 통합 그래프</Pill><button className="semi-price-rate-toggle" type="button" aria-pressed={nandRate} onClick={()=>setNandRate(value=>!value)}>상승률</button></div></div>
+  <MultiLineChart priceRate={nandRate} showPointLabel label="NAND monthly contract price index: MLC 128Gb, TLC 512Gb and TLC 1Tb" height={235} zeroBaseline={false} normalizeToFirst series={[
    {name:'MLC 128Gb (USD/chip)',unit:'USD/chip',data:pricesNand},
    {name:'TLC 512Gb (USD/wafer)',unit:'USD/wafer',data:pricesNandTlc512},
    {name:'TLC 1Tb (USD/wafer)',unit:'USD/wafer',data:pricesNandTlc1tb}
   ]}/>
   <Notice>NAND 128Gb MLC는 USD/칩, TLC 512Gb·1Tb는 USD/웨이퍼 계약가격으로 단위가 서로 다릅니다. 따라서 실제 달러 가격을 같은 축에 직접 겹치지 않고, 각 제품 최초 공개월=100인 가격지수로 비교합니다. 그래프의 점을 누르면 실제 가격·단위와 지수, 직전 공개월 대비 변화율을 확인할 수 있습니다. TLC 시계열은 TEAMGROUP 2026 Q4 IR 자료의 TrendForce 월별 계약가격(2025.10~2026.09), MLC 128Gb는 공개 월별 고정거래가격(2025.10~2026.10)입니다.</Notice>
-  <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이','TrendForce · NAND Flash Wafer Contract Price']}/>
- </div>
- <div className="panel">
-  <div className="panel-head"><div><h3>월별 가격 데이터</h3><p className="muted">원화 환산 실제 가격 · 전월 대비 변화율 · 미공개 월은 공란</p></div></div>
-  <Table headers={['월','DDR5 16Gb (원/칩)','DDR4 8Gb (원/칩)','MLC 128Gb (원/칩)','TLC 512Gb (원/wafer)','TLC 1Tb (원/wafer)']} rows={monthlyPeriods.map(period=>[
-   period,
-   <>{valueAt(pricesDdr5_16,period)} ({priceChangeCell(pricesDdr5_16,period,'rate')})</>,
-   <>{valueAt(pricesDram8,period)} ({priceChangeCell(pricesDram8,period,'rate')})</>,
-   <>{valueAt(pricesNand,period)} ({priceChangeCell(pricesNand,period,'rate')})</>,
-   <>{valueAt(pricesNandTlc512,period,'wafer')} ({priceChangeCell(pricesNandTlc512,period,'rate')})</>,
-   <>{valueAt(pricesNandTlc1tb,period,'wafer')} ({priceChangeCell(pricesNandTlc1tb,period,'rate')})</>
-  ])}/>
-  <Notice>환산은 기존 페이지의 기준 환율 1 USD=₩1,344.23을 적용했습니다. 2026년 11월의 제품별 월간 계약가격은 확인 가능한 완결 자료가 없어 표시하지 않았습니다. DDR4·DDR5는 USD/칩, NAND TLC는 USD/웨이퍼로 단위를 분리했습니다. 공개자료가 없는 제품·월은 추정하거나 보간하지 않습니다.</Notice>
-  <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이','산업부 · 2026년 10월 ICT 수출입 동향','산업부 · 2026년 10월 수출입 동향']}/>
+  <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이','TrendForce · NAND Flash Wafer Contract Price','산업부 · 2026년 10월 ICT 수출입 동향']}/>
  </div>
  <div className="panel">
   <div className="panel-head"><div><h3>가격 데이터 점검</h3><p className="muted">공개 빈도와 실제 계약가격 공개 여부를 구분했습니다.</p></div></div>
@@ -595,119 +634,23 @@ function Capex(){return <>
  </>}
 
 
-type MemoryFinancialPoint={year:string;revenue:number;op?:number;periodLabel?:string;revenueLow?:number;revenueHigh?:number;opLow?:number;opHigh?:number};
-type MemoryFinancialSeries={name:string;data:MemoryFinancialPoint[];color:string;currency:'KRW'|'USD'};
-function MemoryComparePanel({title,subtitle,series,forecast=false}:{title:string;subtitle:string;series:MemoryFinancialSeries[];forecast?:boolean}){
- const [metric,setMetric]=useState<'revenue'|'op'>('revenue');
- const [selected,setSelected]=useState<{company:string;index:number}|null>(null);
- const [focusedCompany,setFocusedCompany]=useState<string|null>(null);
- const maxZoom=series[0].data.length;
- const [zoom,setZoom]=useState(Math.min(maxZoom,forecast?6:11));
- const shown=series.map(s=>({...s,data:s.data.slice(-zoom),offset:s.data.length-Math.min(zoom,s.data.length)})); const values=shown.flatMap(s=>s.data.flatMap(d=>{const v=metric==='revenue'?d.revenue:d.op;const lo=metric==='revenue'?d.revenueLow:d.opLow;const hi=metric==='revenue'?d.revenueHigh:d.opHigh;return [v,lo,hi].filter((n):n is number=>typeof n==='number'&&Number.isFinite(n)).map(n=>n*(s.currency==='USD'?FX_USDKRW/1000:1))}));
- const min=Math.min(0,...values),max=Math.max(...values),range=max-min||1;
- const chartWidth=Math.max(730,110+(zoom-1)*66); const x=(i:number)=>58+i*((chartWidth-105)/Math.max(1,zoom-1));
- const y=(v:number)=>218-(v-min)/range*178;
- const selectedSeries=selected?shown.find(s=>s.name===selected.company):null;
- const selectedPoint=selectedSeries&&selected?selectedSeries.data[selected.index]:null;
- const selectedYear=selectedPoint?.year.replace(/^FY/,'').replace('*','');  const selectedFullSeries=selected?series.find(s=>s.name===selected.company):null;
-  const selectedPrevious=selectedPoint&&selectedFullSeries?findPreviousPeriodPoint(selectedFullSeries.data,selectedPoint):null;
-  const selectedValue=selectedPoint?(metric==='revenue'?selectedPoint.revenue:selectedPoint.op):undefined;
-  const selectedPreviousValue=selectedPrevious?(metric==='revenue'?selectedPrevious.revenue:selectedPrevious.op):undefined;
-  const selectedYoy=yoyChange(selectedValue,selectedPreviousValue);
- const selectedRows=selectedYear?series.map(s=>({series:s,point:s.data.find(p=>p.year.replace(/^FY/,'').replace('*','')===selectedYear)})):[];
- const format=(v:number,currency:string)=>currency==='USD'?'₩'+(v*FX_USDKRW/1000).toFixed(2)+'조':'₩'+v.toFixed(2)+'조';
- const label=(p:MemoryFinancialPoint)=>p.periodLabel||p.year;
- return <div className="panel">
-  <div className="panel-head"><div><h3>{title}</h3><p>{subtitle}</p></div><div className="segmented"><button className={metric==='revenue'?'active':''} onClick={()=>{setMetric('revenue');setSelected(null)}}>매출</button><button className={metric==='op'?'active':''} onClick={()=>{setMetric('op');setSelected(null)}}>영업이익</button></div></div>
-  <div className="legend-row" style={{alignItems:'center',flexWrap:'wrap',gap:8}}>
-   <button type="button" onClick={()=>setFocusedCompany(null)} aria-pressed={focusedCompany===null} style={{padding:'6px 9px',borderRadius:7,border:'1px solid var(--line)',background:focusedCompany===null?'rgba(104,197,212,.17)':'transparent',color:'inherit',fontSize:12}}>전체 선택</button>
-   {series.map(s=><button type="button" key={s.name} aria-pressed={focusedCompany===s.name} onClick={()=>{setFocusedCompany(s.name);setSelected(null)}} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'6px 9px',borderRadius:7,border:'1px solid '+(focusedCompany===s.name?s.color:'var(--line)'),background:focusedCompany===s.name?s.color+'22':'transparent',color:'inherit',fontSize:12,fontWeight:focusedCompany===s.name?700:400}}><i style={{background:s.color,width:9,height:9,borderRadius:'50%',display:'inline-block'}}/>{s.name}</button>)}
-  </div>
-  <div style={{display:'flex',alignItems:'center',gap:10,margin:'8px 0 4px',flexWrap:'wrap'}}>
-   <label htmlFor={forecast?'forecast-zoom':'history-zoom'} style={{fontSize:12,color:'var(--muted,#9aa9b7)',whiteSpace:'nowrap'}}>X축 표시 기간</label>
-   <input id={forecast?'forecast-zoom':'history-zoom'} type="range" min="3" max={maxZoom} step="1" value={zoom} onChange={e=>{setZoom(Number(e.target.value));setSelected(null)}} style={{flex:'1 1 180px',accentColor:'#68c5d4'}}/>
-   <b style={{fontSize:12,minWidth:66,textAlign:'right'}}>{zoom}개 시점</b>
-  </div>
-  <div aria-live="polite" style={{minHeight:42,display:'flex',alignItems:'center',padding:'6px 10px',margin:'6px 0 0',borderRadius:7,background:'rgba(104,197,212,.06)',border:'1px solid rgba(104,197,212,.18)',fontSize:12,flexWrap:'wrap',gap:6}}>
-   {selectedPoint&&selectedFullSeries&&typeof selectedValue==='number'?<><b style={{color:selectedFullSeries.color}}>{selectedFullSeries.name} · {label(selectedPoint)}</b><span>{metric==='revenue'?'매출':'영업이익'} {format(selectedValue,selectedFullSeries.currency)}</span><strong className={'tone-'+(selectedYoy===null?'flat':selectedYoy>0?'up':selectedYoy<0?'down':'flat')}>{selectedYoy===null?'이전 비교 데이터 없음':`이전 시점 대비 ${selectedYoy>=0?'+':''}${selectedYoy.toFixed(1)}% · ${selectedPreviousValue===undefined?'':(selectedValue-selectedPreviousValue>=0?'+':'')+format(selectedValue-selectedPreviousValue,selectedFullSeries.currency)}`}</strong></>:<span style={{color:'var(--muted,#9aa9b7)'}}>하이닉스·마이크론 타점이 겹치면 위에서 회사를 선택한 뒤 타점을 누르세요.</span>}
-  </div>
-  <div style={{width:'100%',overflowX:'auto',overflowY:'hidden'}}>
-   <svg viewBox={`0 0 ${chartWidth} 260`} role="img" aria-label={title} style={{width:'100%',minWidth:Math.min(chartWidth,520)+'px',height:'260px',display:'block',overflow:'visible'}}>
-    {[0,1,2,3,4].map(i=>{const v=min+(max-min)*i/4;return <g key={i}><line x1="52" x2={chartWidth-18} y1={y(v)} y2={y(v)} stroke="currentColor" opacity=".12" strokeDasharray="3 4"/><text x="46" y={y(v)-4} textAnchor="end" fontSize="10" fill="currentColor">{v.toFixed(0)}</text></g>})}
-    {shown.map(s=>{const vals=s.data.map(d=>{const v=metric==='revenue'?d.revenue:d.op;return typeof v==='number'?v*(s.currency==='USD'?FX_USDKRW/1000:1):undefined});const lows=s.data.map(d=>(metric==='revenue'?d.revenueLow:d.opLow));const highs=s.data.map(d=>(metric==='revenue'?d.revenueHigh:d.opHigh));const bandIdx=s.data.map((_,i)=>({i,lo:lows[i],hi:highs[i]})).filter(v=>typeof v.lo==='number'&&Number.isFinite(v.lo)&&typeof v.hi==='number'&&Number.isFinite(v.hi));const scale=s.currency==='USD'?FX_USDKRW/1000:1;const bandPath=bandIdx.length>1?[...bandIdx.map(v=>x(v.i)+','+y((v.hi as number)*scale)),...bandIdx.slice().reverse().map(v=>x(v.i)+','+y((v.lo as number)*scale))].join(' '):'';const path=vals.map((v,i)=>v===undefined?'':(i?'L':'M')+x(i)+','+y(v)).filter(Boolean).join(' ');return <g key={s.name} opacity={focusedCompany&&focusedCompany!==s.name?.4:1}>{bandPath&&<polygon points={bandPath} fill={s.color} fillOpacity=".28" stroke={s.color} strokeOpacity=".75" strokeWidth="1.2" strokeLinejoin="round"><title>{s.name} 증권사 추정 최소~최대 범위</title></polygon>}{bandIdx.map(v=>{const yHigh=y((v.hi as number)*scale),yLow=y((v.lo as number)*scale),cx=x(v.i);return <g key={'band-'+v.i}><rect x={cx-17} y={Math.min(yHigh,yLow)} width="34" height={Math.max(3,Math.abs(yLow-yHigh))} rx="4" fill={s.color} fillOpacity=".32" stroke={s.color} strokeOpacity=".9" strokeWidth="1"/><line x1={cx-8} x2={cx+8} y1={yHigh} y2={yHigh} stroke={s.color} strokeWidth="2.2"/><line x1={cx-8} x2={cx+8} y1={yLow} y2={yLow} stroke={s.color} strokeWidth="2.2"/><title>{s.name} {label(s.data[v.i])} 최소 {format(v.lo as number,s.currency)} · 최대 {format(v.hi as number,s.currency)}</title></g>})}<path d={path} fill="none" stroke={s.color} strokeWidth="2.5" strokeLinejoin="round"/>{vals.map((v,i)=>v===undefined?null:<g key={i} onClick={()=>setSelected({company:s.name,index:i})} style={{cursor:focusedCompany&&focusedCompany!==s.name?'default':'pointer',pointerEvents:focusedCompany&&focusedCompany!==s.name?'none':'auto'}}><circle cx={x(i)} cy={y(v)} r={selected?.company===s.name&&selected.index===i?7:4.5} fill={s.color} stroke="white" strokeWidth="1.5"/><circle cx={x(i)} cy={y(v)} r="11" fill="transparent"/><title>{s.name} {label(s.data[i])}: {format(metric==='revenue'?s.data[i].revenue:s.data[i].op as number,s.currency)}{lows[i]!==undefined&&highs[i]!==undefined?' · 범위 '+format(lows[i] as number,s.currency)+'~'+format(highs[i] as number,s.currency):''}</title></g>)}</g>})}
-    {Array.from({length:zoom},(_,i)=><text key={i} x={x(i)} y="245" textAnchor="middle" fontSize="10" fill="currentColor">{label(shown[0].data[i])}</text>)}
-   </svg>
-  </div>
-
-  <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,margin:'8px 0 4px'}}>
-   {series.map(s=>{const p=selected?selectedRows.find(r=>r.series.name===s.name)?.point:s.data[s.data.length-1];const value=p?(metric==='revenue'?p.revenue:p.op):undefined;const previous=p?findPreviousPeriodPoint(s.data,p):null;const previousValue=previous?(metric==='revenue'?previous.revenue:previous.op):undefined;const yoy=yoyChange(value,previousValue);return <div key={s.name} onClick={()=>p&&setSelected({company:s.name,index:shown.find(z=>z.name===s.name)?.data.findIndex(d=>d.year===p.year)??0})} style={{background:'#14212c',border:'1px solid '+s.color,borderRadius:7,padding:'9px 10px',minWidth:0,cursor:p?'pointer':'default'}}><div style={{fontSize:10,color:s.color,fontWeight:700}}>{s.name} · {p?label(p):(selected?selectedPoint?.year+' 자료 없음':label(s.data[s.data.length-1]))}</div><div style={{fontSize:17,fontWeight:750,color:'#eef4f8',marginTop:3,whiteSpace:'nowrap'}}>{typeof value==='number'&&Number.isFinite(value)?format(value,s.currency):'자료 미확보'}</div><div className={'tone-'+(yoy===null?'flat':yoy>0?'up':yoy<0?'down':'flat')} style={{fontSize:10,fontWeight:700,marginTop:3}}>{yoy===null?'전년 동기 대비 자료 없음':`YoY ${yoy>0?'+':''}${yoy.toFixed(1)}% · 전년 ${format(previousValue as number,s.currency)}`}</div><div style={{fontSize:10,color:'#91a2b1',marginTop:2}}>{selected?'선택한 연도':'최신 시점'} · {metric==='revenue'?'매출':'영업이익'}</div></div>})}
-  </div>
-  <div className="chart-unit">단위: 조 원 · Micron은 USD 공시/모델 수치를 USD/KRW {FX_USDKRW.toLocaleString()}원으로 환산했습니다.</div>
-  {!selectedPoint&&<div className="chart-hint">그래프의 원형 타점을 누르면 해당 연도/전망 연도의 매출·영업이익을 확인할 수 있습니다.</div>}
- </div>;
+function MemoryComparePanel(props: Pick<Parameters<typeof DeskMemoryComparePanel>[0],'title'|'subtitle'|'series'|'forecast'>){
+ return <DeskMemoryComparePanel {...props} fx={FX_USDKRW} findPreviousPeriodPoint={findPreviousPeriodPoint} yoyChange={yoyChange}/>;
 }
 function MemoryThreeChart(){
- const sum=(rows:{revenue:number;op:number}[],key:'revenue'|'op')=>rows.reduce((v,row)=>v+row[key],0);
- const samsungSeries=[...samsungAnnual,{year:'2026 YTD',revenue:sum(samsungQuarterly,'revenue'),op:sum(samsungQuarterly,'op'),periodLabel:'2026 YTD · 1Q~3Q'}];
- const skSeries=[...skAnnual,{year:'2026 YTD',revenue:sum(skQuarterly,'revenue'),op:sum(skQuarterly,'op'),periodLabel:'2026 YTD · 1Q~3Q'}];
- const micronSeries=[...micronAnnual,{year:'FY2026',revenue:sum(micronQuarterly,'revenue'),op:sum(micronQuarterly,'op'),periodLabel:'FY2026 · FQ1~FQ4'}];
+ const samsungSeries=[...samsungAnnual,{year:'2026 YTD',...memoryActual2026.samsung,periodLabel:'2026 YTD · 1Q~3Q'}];
+ const skSeries=[...skAnnual,{year:'2026 YTD',...memoryActual2026.sk,periodLabel:'2026 YTD · 1Q~3Q'}];
+ const micronSeries=[...micronAnnual.map(point=>({...point,year:'FY'+point.year})),{year:'FY2026',...memoryActual2026.micron,periodLabel:'FY2026 · GAAP 연간 확정'}];
  const series:MemoryFinancialSeries[]=[{name:'삼성전자',data:samsungSeries,color:'#2563eb',currency:'KRW'},{name:'SK하이닉스',data:skSeries,color:'#0f9f6e',currency:'KRW'},{name:'Micron',data:micronSeries,color:'#d97706',currency:'USD'}];
- return <MemoryComparePanel title="메모리 3사 실적 추이" subtitle="2016~2025 연간 actual과 최신 공시 분기 누계 · X축 줌 슬라이더 · 매출/영업이익 전환 · 타점 선택" series={series}/>;
+ return <MemoryComparePanel title="메모리 3사 과거 실적" subtitle="삼성전자·SK하이닉스 2026년 1~3분기 누계 · Micron FY2026 확정 · 이전 연도 연간 실적" series={series}/>;
 }
 function MemoryThreeForecastChart(){
- const sum=(rows:{revenue:number;op:number}[],key:'revenue'|'op')=>rows.reduce((v,row)=>v+row[key],0);
- const annualized=(rows:{revenue:number;op:number}[])=>({revenue:sum(rows,'revenue')*4/rows.length,op:sum(rows,'op')*4/rows.length});
- const mid=(a:number,b:number)=>(a+b)/2;
- const extend=(rows:MemoryFinancialPoint[],color:string)=>{
-  const out=[...rows];
-  const lastValid=[...rows].reverse().find(p=>typeof p.revenue==='number'&&Number.isFinite(p.revenue));
-  let rev=lastValid?.revenue;
-  const growth=[.06,.05,.04],margin=[.48,.45,.42];
-  for(let year=2029;year<=2031;year++){
-   if(out.some(p=>p.year===String(year)+'E')) continue;
-   if(typeof rev!=='number'||!Number.isFinite(rev)) continue;
-   rev*=1+growth[year-2029];
-   const op=rev*margin[year-2029];
-   out.push({year:String(year)+'E',periodLabel:String(year)+'E · 장기 시나리오(증권사 범위 미확보)',revenue:rev,op});
-  }
-  return {name:'',data:out,color,currency:'KRW' as const};
- };
- // 삼성전자: 삼성증권(2026-10-08), 미래에셋(2026-10-30), 하나증권(2026-10-30/11-23), 삼성증권 주간전략(2026-11-13).
- const samsung:MemoryFinancialPoint[]=[
-  {year:'2026E*',periodLabel:'2026E* · 1Q~3Q 누계 연환산',revenue:annualized(samsungQuarterly).revenue,op:annualized(samsungQuarterly).op},
-  {year:'2027E',revenue:mid(928.268,1193.508),op:mid(532.028,624),revenueLow:928.268,revenueHigh:1193.508,opLow:532.028,opHigh:624},
-  {year:'2028E',periodLabel:'2028E · 삼성증권 단일 추정',revenue:1019.684,op:590.302}
- ];
- // SK하이닉스: DS투자증권(11/10), 하나증권(11/23), LS증권(11/16).
- const sk:MemoryFinancialPoint[]=[
-  {year:'2026E*',periodLabel:'2026E* · 1Q~3Q 누계 연환산',revenue:annualized(skQuarterly).revenue,op:annualized(skQuarterly).op},
-  {year:'2027E',revenue:mid(569.898,643.076),op:mid(443.8,528.138),revenueLow:569.898,revenueHigh:643.076,opLow:443.8,opHigh:528.138},
-  {year:'2028E',periodLabel:'2028E · LS증권 단일 추정',revenue:739.36,op:611.405},
-  {year:'2029E',periodLabel:'2029E · DS투자증권 단일 추정(영업이익)',revenue:undefined as unknown as number,op:290.3}
- ];
- // Micron: S&P Global Market Intelligence / Visible Alpha FY27~FY28 consensus (2026-10~11); 회계연도(FY).
- // FY27~FY28 매출 평균·범위는 Yahoo Finance의 S&P Global 기반 컨센서스(2026-11-22). // 영업이익은 Visible Alpha 총이익률·영업비용으로 산출한 근사치이며, 직접 공표된 영업이익 컨센서스가 아님.
- const mu:MemoryFinancialPoint[]=[
-  {year:'FY2026',periodLabel:'FY2026 · actual',revenue:micronQuarterly.reduce((v,p)=>v+p.revenue,0),op:micronQuarterly.reduce((v,p)=>v+p.op,0)},
-  {year:'FY2027E',periodLabel:'FY2027E · S&P Global consensus; 영업이익은 gross margin×매출−opex 추정',revenue:276.02,op:231.3,revenueLow:212.42,revenueHigh:313.96},
-  {year:'FY2028E',periodLabel:'FY2028E · S&P Global consensus; 영업이익은 gross margin×매출−opex 추정',revenue:320.83,op:264.65,revenueLow:224.16,revenueHigh:411.27}
- ];
- const series:MemoryFinancialSeries[]=[
-  extend(samsung,'#2563eb'),
-  extend(sk,'#0f9f6e'),
-  {name:'Micron',data:mu,color:'#d97706',currency:'USD'}
- ];
- series[0].name='삼성전자';series[1].name='SK하이닉스';
- return <><MemoryComparePanel title="메모리 3사 실적 전망 · 증권사 추정 범위" subtitle="2027~2029 공개 리포트·컨센서스 수치 · 음영은 복수 추정치의 최소~최대 · 2030~2031은 장기 시나리오(범위 미공개)" series={series} forecast/><div className="chart-hint">음영은 동일 회계연도·동일 지표의 공개 추정치 최저~최고입니다. 삼성전자 2027년 매출·영업이익은 공개 리포트 간 범위, 2028년은 삼성증권 단일 추정치입니다. SK하이닉스 2027년은 DS투자증권·하나증권·LS증권 추정치 범위, 2028년은 LS증권 단일 추정치이며 2029년 영업이익은 DS투자증권 단일 추정치입니다. Micron은 FY2027~FY2028 매출에 S&P Global Market Intelligence 기반 애널리스트 최저~최고 범위를 반영했습니다. 영업이익은 Visible Alpha의 매출총이익률과 영업비용을 이용한 산출 근사치이며 직접 컨센서스가 아닙니다. 자료가 없는 지표는 임의 보간하지 않습니다. 2030~2031은 증권사 전망 범위를 확인하지 못해 장기 시나리오로 별도 표시합니다.</div><div className="source-list"><b>전망 출처</b><ul><li>삼성전자: 삼성증권(2026.10.08), 미래에셋증권(2026.10.30), 하나증권(2026.10.30·11.23), 삼성증권(2026.11.13)</li><li>SK하이닉스: DS투자증권(2026.11.10), LS증권(2026.11.16), 하나증권(2026.11.23)</li><li>Micron: S&P Global Market Intelligence 애널리스트 추정치(2026.11.18, Stock Analysis 공개 집계)</li></ul></div></>;
+ return <><MemoryComparePanel title="메모리 3사 실적 전망 · 증권사 추정 범위" subtitle="2026년 연간 전망에 4분기 추정 반영 · Micron FY2026 확정 실적 · 음영은 확인된 추정치 범위" series={makeMemoryOutlook()} forecast/><MemoryOutlookSources/></>;
 }
 function Companies(){return <>
  <Title eyebrow="05 / COMPANY FINANCIALS" title="주요 반도체 기업 실적" desc="메모리 3사의 2016~2025 연간 실적에 각 사의 최신 공시 분기까지 누적한 실적을 추가해 비교합니다. 매출·영업이익 전환 및 타점별 수치 확인이 가능합니다."/>
  <MemoryThreeChart/>
  <MemoryThreeForecastChart/>
- <div className="panel"><h3>실적 전망 근거</h3><Notice>음영은 공개 리포트·시장 데이터에 실제 기재된 최소~최대 범위이며, 여러 기관의 추정치가 존재하는 연도만 표시합니다. 2029~2031은 공신력 있는 비교 가능 범위를 확인하지 못해 기존 장기 시나리오 선만 표시하고 음영은 넣지 않았습니다. Micron FY2027~FY2028 매출은 S&P Global 기반 컨센서스 범위로 음영 표시합니다. 영업이익은 Visible Alpha의 매출총이익률·영업비용으로 산출한 근사치이며 영업이익 범위는 공개 확인되지 않아 음영을 표시하지 않습니다. 삼성전자·SK하이닉스·Micron의 회계연도와 추정 기준은 서로 다를 수 있습니다.</Notice>
- <Sources items={['Mirae Asset Securities · Samsung Electronics · 2026-10-30','Samsung Securities · Samsung Electronics · 2026-10-08','Mirae Asset Securities · SK hynix · 2026-11','S&P Global Market Intelligence · Micron consensus estimates · 2026-11-18']}/></div>
- <div className="panel"><h3>분기 실적 출처</h3><Sources items={['Samsung Electronics · 1Q26 실적','Samsung Electronics · 2Q26 실적','Samsung Electronics · 3Q26 실적','SK hynix · 1Q26 실적','SK hynix · 2Q26 실적','SK hynix · 3Q26 실적','Micron · FY2026 Q1 실적','Micron · FY2026 Q2 실적','Micron · FY2026 Q4 및 연간 실적']}/></div>
-
  <Cycles/>
  </>}
 function Cycles(){
@@ -720,7 +663,7 @@ function Cycles(){
  <Title eyebrow="05 / LONG-TERM HISTORY" title="장기 반도체 사이클" desc="글로벌 반도체 전체 시장과 메모리 시장의 연간 매출을 원화(조 원)로 환산해 하나의 축에서 비교합니다. 실적·추정·전망은 출처별로 구분합니다."/>
  <div className="panel">
   <div className="panel-head"><div><h3>글로벌 반도체·메모리 시장</h3><p className="muted">원화 조 원 · 2026.11.30 기준 1 USD = 1,338.65원 · 연간 3개 꺾은선 비교</p></div><Pill tone="blue">통합 그래프</Pill></div>
-  <MultiLineChart label="글로벌 반도체 및 메모리 시장 연간 매출 원화 조 원" height={245} series={[
+  <MultiLineChart showPointLabel label="글로벌 반도체 및 메모리 시장 연간 매출 원화 조 원" height={245} series={[
    {name:'글로벌 반도체 · SIA actual',unit:'조 원',data:globalActual},
    {name:'글로벌 반도체 · Gartner estimate/forecast',unit:'조 원',data:globalOutlook},
    {name:'메모리 반도체 · Gartner estimate/forecast',unit:'조 원',data:memoryOutlook}
@@ -888,8 +831,6 @@ function Market(){
  </>;
 }
 
-
-type SupplySeries={name:string;values:number[];notes:string[]};
 const supplyDram:SupplySeries[]=[{"name":"삼성전자","values":[70.5,83.9,101.7,93.7,101.6,112.2,137.1,181.7,230.1],"notes":[]},{"name":"SK하이닉스","values":[40.7,48,57.2,56.1,64.5,84,113.2,136.9,168.6],"notes":[]},{"name":"Micron","values":[31.5,36.2,41.9,38.8,48.6,61.1,86,102.1,125.8],"notes":[]},{"name":"CXMT","values":[1,2.7,3.1,5.3,13.1,24.7,35,42.1,55.4],"notes":[]},{"name":"Nanya","values":[3.8,3.9,4,3.3,3.3,4.4,5.3,5.7,6.9],"notes":[]}];
 const supplyNand:SupplySeries[]=[{"name":"삼성전자","values":[141.1,197.7,260.9,233.4,245,248.4,245.3,326.7,419.6],"notes":[]},{"name":"SK하이닉스·Solidigm","values":[82.9,116.4,150.8,158.9,174.1,196,234.3,304.5,381.1],"notes":[]},{"name":"Micron","values":[48.6,63.5,82.3,80.8,93.9,103.6,125.3,147,167.7],"notes":[]},{"name":"Kioxia·SanDisk","values":[132.1,172.7,203.1,204.3,247.9,265.2,326.4,406.3,509.7],"notes":[]},{"name":"YMTC","values":[5.2,21.5,45,43.5,61,117.2,182.3,237,310.4],"notes":[]}];
 const supplyHbm:SupplySeries[]=[
@@ -933,37 +874,16 @@ function FabCampusMaps(){
  <p><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c[3])} target="_blank" rel="noreferrer">지도 새 창 열기</a> · <a href={c[4]} target="_blank" rel="noreferrer">공개 자료</a></p>
  <h4>개별 팹 배치도 원자료</h4><p><a href="https://home.imeritz.com/include/resource/research/WorkFlow/20251114010337502K_02.pdf#page=23" target="_blank" rel="noreferrer">메리츠증권 2026 전망 23쪽 · 평택 P1~P6 및 청주 M11~M17 위성 배치도</a></p><p><a href="https://news.skhynix.co.kr/m15x/" target="_blank" rel="noreferrer">SK하이닉스 공식 청주 캠퍼스 단지도</a> · <a href="https://map.vlsi.kr/" target="_blank" rel="noreferrer">세계 반도체 시설 지도</a> · <a href="https://www.mt.co.kr/industry/2026/06/29/2026062914090099240" target="_blank" rel="noreferrer">P5 생산능력 보도</a> · <a href="https://www.samsungpop.com/common.do?cmd=down&amp;contentType=application%2Fpdf&amp;fileName=2020%2F2026040908471057K_02_03.pdf&amp;inlineYn=Y&amp;saveKey=research.pdf" target="_blank" rel="noreferrer">삼성증권 P4 증설 로드맵</a></p></section>
 }
-function SupplyPanel({title,unit,years,series,description,comparable=true}:{title:string;unit:string;years:string[];series:SupplySeries[];description:string;comparable?:boolean}){
- const [selectedYear,setIndex]=useState(years.length-1);
- const index=Math.max(0,Math.min(selectedYear,years.length-1));
- const colors=['#68c5d4','#e6a85c','#9b8bea','#62bd8b','#e183a2'];
- const w=700,h=220,l=62,r=24,t=16,b=35;
- const valid=(v:unknown):v is number=>typeof v==="number"&&Number.isFinite(v)&&v>=0;
- const max=Math.max(1,...series.flatMap(item=>item.values.filter(valid)));
- const x=(i:number)=>l+i*(w-l-r)/Math.max(1,years.length-1);
- const y=(v:number)=>h-b-v/max*(h-b-t);
- const signed=(v:number)=>(v>0?'+':'')+Number(v.toFixed(3)).toLocaleString('ko-KR');
- return <section className="panel"><h3>{title}</h3><p className="muted">{description} · {unit}</p>
- <div aria-live="polite" style={{display:'flex',flexWrap:'wrap',gap:'6px 14px',fontSize:'12px',margin:'8px 0'}}>{series.map((item,j)=>{const v=item.values[index],p=item.values[index-1],d=index>0&&comparable&&valid(v)&&valid(p)?v-p:null;return <span key={item.name} style={{color:colors[j%colors.length]}}>{item.name} {valid(v)?v.toLocaleString('ko-KR'):'미확보'}{d!==null?' · '+signed(d)+(p>0?' ('+(d>0?'+':'')+(d/p*100).toFixed(1)+'%)':' (증감률 산출 불가)'):' · 비교 불가'}</span>})}</div>
- <svg viewBox={'0 0 '+w+' '+h} style={{width:'100%',height:'auto',display:'block'}} role="img" aria-label={title}>
- {Array.from({length:5},(_,i)=>{const v=max*i/4;return <g key={i}><line x1={l} x2={w-r} y1={y(v)} y2={y(v)} stroke="currentColor" opacity=".13"/><text x={l-8} y={y(v)+4} textAnchor="end" fontSize="12" fill="currentColor">{Number(v.toFixed(1))}</text></g>})}
- {series.map((item,j)=><g key={item.name}>{item.values.slice(1,years.length).map((v,i)=>valid(v)&&valid(item.values[i])?<line key={i} x1={x(i)} y1={y(item.values[i])} x2={x(i+1)} y2={y(v)} stroke={colors[j%colors.length]} strokeWidth="3" strokeDasharray={years[i+1]?.includes('E')?'6 4':undefined}/>:null)}{item.values.slice(0,years.length).map((v,i)=>valid(v)?<circle key={i} cx={x(i)} cy={y(v)} r={index===i?5:3} fill={colors[j%colors.length]}/>:null)}</g>)}
- <line x1={x(index)} x2={x(index)} y1={t} y2={h-b} stroke="currentColor" strokeDasharray="3 4" opacity=".5"/>
- {years.map((year,i)=><g key={year} onClick={()=>setIndex(i)} style={{cursor:'pointer'}}><rect x={Math.max(0,x(i)-(w-l-r)/Math.max(1,years.length-1)/2)} y={0} width={(w-l-r)/Math.max(1,years.length-1)} height={h} fill="transparent"/><text x={x(i)} y={h-8} textAnchor="middle" fill="currentColor" fontSize="13">{year}</text></g>)}
- </svg>
- <div className="legend-row">{series.map((item,j)=><span key={item.name}><i style={{background:colors[j%colors.length]}}/>{item.name}</span>)}</div>
- <div className="line-labels">{years.map((year,i)=><button type="button" key={year} className={i===index?'chosen':''} aria-pressed={i===index} onClick={()=>setIndex(i)}>{year}</button>)}</div>
 
- </section>
-}
 const fabRankingRows: [string,string,number,string][]=[["SK하이닉스","Y1 (2027 클린룸)",300,"KB증권 설계 추정"],["TSMC","Fab 18",270,"Blackridge 추정"],["삼성전자","P5 (2028 양산 전망)",240,"LS증권 디자인 CAPA"],["Micron","ID1 (2027 첫 웨이퍼)",200,"CSIS 최종 추정"],["삼성전자","P4",195,"KB증권 추정"],["SK하이닉스","M16",185,"iFAST 2026E"],["SK하이닉스","M14",175,"iFAST 2026E"],["삼성전자","P3",130,"LS증권 디자인"],["SK하이닉스","우시 1",110,"iFAST 2028E"],["YMTC","우한 3기 (2026 양산 전망)",100,"CSIS 2027E"],["Micron","Fab 16",100,"iFAST 2028E"],["TSMC","Fab 15",100,"Blackridge 추정"],["SK하이닉스","우시 2",100,"iFAST 2027E"],["SK하이닉스","M15X",90,"LS증권 디자인"],["Micron","Fab 15",90,"iFAST 2028E"],["삼성전자","시안 2",100,"LS증권 디자인"],["Intel","Fab 52",40,"Blackridge 풀램프"],["GlobalFoundries","Fab 1",50,"Blackridge 추정"],["Micron","퉁뤄 (2027 출하 전망)",60,"iFAST 2028E"],["TSMC","Fab 21 1기",30,"Blackridge 램프 목표"]];
 function GlobalFabRanking(){
  const sorted=[...fabRankingRows].sort((a,b)=>b[2]-a[2]).slice(0,20);
  const [position,setPosition]=useState(0);
  const scrollId='global-fab-ranking-scroll';
- const move=(value:number)=>{const el=document.getElementById(scrollId);if(el){el.scrollTop=(el.scrollHeight-el.clientHeight)*value/100;setPosition(value);}};
+ const rankingScroll=useRef<HTMLDivElement>(null);
+ const move=(value:number)=>{const el=rankingScroll.current;if(el){el.scrollTop=(el.scrollHeight-el.clientHeight)*value/100;setPosition(value);}};
  return <section className="panel"><h3>글로벌 반도체 팹 생산능력 TOP 20 · 공개 추정 표본</h3><p className="muted">월 300mm 웨이퍼 천 장. 최종 설계·증설 CAPA 우선, 미확보 시 공개 전망 또는 가동 규모 참고. 전 세계 확정 순위 아님. 괄호는 완공일이 아닌 확인된 클린룸·양산 일정일 수 있습니다.</p>
- <div style={{display:'flex',gap:12,alignItems:'stretch'}}><div id={scrollId} tabIndex={0} aria-label="전체 20개 팹 순위 스크롤" onScroll={e=>{const el=e.currentTarget;setPosition(el.scrollHeight>el.clientHeight?Math.round(100*el.scrollTop/(el.scrollHeight-el.clientHeight)):0);}} style={{flex:1,minWidth:0,maxHeight:520,overflowY:'auto',paddingRight:6,touchAction:'pan-y'}}>{sorted.map((row,i)=><div key={row[0]+row[1]} style={{marginBottom:12}}><div style={{display:'flex',justifyContent:'space-between',gap:8,fontSize:12}}><b>{i+1}. {row[0]} {row[1]}</b><b>{row[2]}K</b></div><div style={{height:12,background:'#263542',borderRadius:4}}><div style={{width:row[2]/sorted[0][2]*100+'%',height:'100%',borderRadius:4,background:row[0]==='삼성전자'?'#618cf3':row[0]==='SK하이닉스'?'#ef735c':'#8795a5'}}/></div><small className="muted">{row[3]}</small></div>)}</div><div style={{display:'flex',flexDirection:'column',alignItems:'center',width:34}}><small>1위</small><input type="range" aria-label="순위 세로 이동" min={0} max={100} step={1} value={position} onChange={e=>move(Number(e.target.value))} style={{writingMode:'vertical-lr',direction:'ltr',height:460,maxHeight:'100%',minHeight:270,width:30,accentColor:'#68c5d4'}}/><small>{sorted.length}위</small></div></div>
+ <div style={{display:'flex',gap:12,alignItems:'stretch'}}><div id={scrollId} ref={rankingScroll} tabIndex={0} aria-label="전체 20개 팹 순위 스크롤" onScroll={e=>{const el=e.currentTarget;setPosition(el.scrollHeight>el.clientHeight?Math.round(100*el.scrollTop/(el.scrollHeight-el.clientHeight)):0);}} style={{flex:1,minWidth:0,maxHeight:520,overflowY:'auto',paddingRight:6,touchAction:'pan-y'}}>{sorted.map((row,i)=><div key={row[0]+row[1]} style={{marginBottom:12}}><div style={{display:'flex',justifyContent:'space-between',gap:8,fontSize:12}}><b>{i+1}. {row[0]} {row[1]}</b><b>{row[2]}K</b></div><div style={{height:12,background:'#263542',borderRadius:4}}><div style={{width:row[2]/sorted[0][2]*100+'%',height:'100%',borderRadius:4,background:row[0]==='삼성전자'?'#618cf3':row[0]==='SK하이닉스'?'#ef735c':'#8795a5'}}/></div><small className="muted">{row[3]}</small></div>)}</div><div style={{display:'flex',flexDirection:'column',alignItems:'center',width:34}}><small>1위</small><input type="range" aria-label="순위 세로 이동" min={0} max={100} step={1} value={position} onChange={e=>move(Number(e.target.value))} style={{writingMode:'vertical-lr',direction:'ltr',height:460,maxHeight:'100%',minHeight:270,width:30,accentColor:'#68c5d4'}}/><small>{sorted.length}위</small></div></div>
  <p className="muted">총 {sorted.length}개 팹 · 그래프를 직접 위아래로 스크롤하거나 세로 슬라이더로 이동. Y2·M17 등 최종 CAPA 미확인 또는 제품 계획 변경 항목은 제외. P5·Y1 등 증권사별 추정 차이가 큽니다.</p><p><a href="https://rdata.kbsec.com/pdf_data/20261029130841570K.pdf" target="_blank" rel="noreferrer">KB증권 2026.10</a> · <a href="https://kind.krx.co.kr/external/dst/irReference/18101/%EB%8D%95%EC%8B%A0EPC%20IR%EC%9E%90%EB%A3%8C.pdf" target="_blank" rel="noreferrer">LS증권 인용 IR</a> · <a href="https://www.csis.org/analysis/beyond-memory-cycle-ai-hbm-and-new-semiconductor-shortage" target="_blank" rel="noreferrer">CSIS</a> · <a href="https://fsm.global/sg/article/rcms400720/asian-semiconductors-cxmts-technical-breakthrough-will-it-reshape-the-" target="_blank" rel="noreferrer">iFAST</a> · <a href="https://www.blackridgeresearch.com/blog/biggest-largest-list-of-semiconductor-fabs-fabrication-plants-projects-in-the-world" target="_blank" rel="noreferrer">Blackridge</a></p></section>
 }
 function Supply(){return <>
@@ -987,6 +907,8 @@ class PageErrorBoundary extends Component<{children: ReactNode}, {failed: boolea
   return <section className="panel" role="alert"><h3>이 페이지를 표시하지 못했습니다.</h3><p>다른 메뉴는 계속 이용할 수 있습니다.</p><button type="button" className="top-sheet-link" onClick={()=>this.setState({failed:false})}>다시 시도</button></section>;
  }
 }
+
+
 function App(){
  const readTab=():Section=>{const tab=new URLSearchParams(window.location.search).get('tab');return menu.some(m=>m.id===tab)?tab as Section:'overview'};
  const [active,setActive]=useState<Section>(readTab);
@@ -1017,6 +939,10 @@ function App(){
   case'market':return <Market/>;
   case'supply':return <Supply/>;
  }};
+ const selected=<PageErrorBoundary key={active}>{render()}</PageErrorBoundary>;
+ const shared=active==='pricing'||active==='companies'||active==='supply'?active:null;
+ const embedded=shared!==null&&new URLSearchParams(window.location.search).get('embed')==='newsdesk';
+ if(embedded&&shared)return <SheetView key={shared} sheet={shared} embedded><div className="content">{selected}</div></SheetView>;
  return <div className="app-shell">
   <aside className={'sidebar '+(mobileOpen?'open':'')}>
    <div className="brand"><div className="brand-mark">SI<span>.</span></div><div><b>SEMICONDUCTOR</b><small>INTELLIGENCE</small></div><button className="mobile-close" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
@@ -1027,7 +953,7 @@ function App(){
   {mobileOpen&&<div className="scrim" onClick={()=>setMobileOpen(false)}/>}
   <main className="main">
    <header className="topbar"><div className="topbar-main"><div className="top-left"><button className="menu-button" onClick={()=>setMobileOpen(true)}><Menu size={20}/></button></div><div className="top-actions"><div className="date-label"><CalendarDays size={15}/> 정적 데이터는 항목별 기준일 · 환산 환율 1 USD = 1,344.23원 (2026.11.25)</div><button className="share-button" onClick={()=>navigator.clipboard?.writeText(window.location.href)}><ExternalLink size={15}/> 링크 공유</button></div></div><nav className="top-sheet-nav" aria-label="대시보드 시트 이동">{menu.filter(item=>item.id!==active).map(item=><button type="button" key={item.id} className="top-sheet-link" onClick={()=>navigate(item.id)}>{Number(item.no)}. {item.label}</button>)}</nav></header>
-   <div className="content"><PageErrorBoundary key={active}>{render()}</PageErrorBoundary><footer><div><b>SI · Semiconductor Intelligence</b><span>공개자료 기반 반도체 산업 분석 대시보드</span></div><span>실적 / 추정 / 전망 / 미확보 · v1.1</span></footer></div>
+   <div className="content">{shared?<SheetView key={shared} sheet={shared}>{selected}</SheetView>:selected}<footer><div><b>SI · Semiconductor Intelligence</b><span>공개자료 기반 반도체 산업 분석 대시보드</span></div><span>실적 / 추정 / 전망 / 미확보 · v1.1</span></footer></div>
   </main> </div>;
 }
 export default App;
