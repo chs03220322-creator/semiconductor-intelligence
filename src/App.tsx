@@ -515,18 +515,6 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
   <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이','TrendForce · NAND Flash Wafer Contract Price','산업부 · 2026년 10월 ICT 수출입 동향','산업부 · 2026년 11월 수출입 동향']}/>
  </div>
  <div className="panel">
-  <div className="panel-head"><div><h3>가격 데이터 점검</h3><p className="muted">공개 빈도와 실제 계약가격 공개 여부를 구분했습니다.</p></div></div>
-  <Table headers={['제품군','월별 가격 데이터','공개 접근성·주기','시트 반영 원칙']} rows={[
-   ['DDR4 8Gb / DDR5 16Gb','반영 완료','월별 계약가격 · 2025.10~2026.11','DRAM 통합 그래프'],
-   ['DDR4 16Gb / DDR5 8Gb','월별 공개 자료 일부 확인','제품별 과거 월간 계약가 전체 시계열 접근 제한','검증된 월별 값 확보 후 추가'],
-   ['Server DDR5 RDIMM / PC UDIMM','현물 시세 있음 · 계약 ASP 제한적','모듈 현물 주간 · 장기계약 비공개','DRAM 칩 가격과 별도 기준으로 관리'],
-   ['LPDDR4X / LPDDR5X','일부 있음','모바일 DRAM 계약가격 분기 단위 공개가 일반적','월별 보간 금지'],
-   ['GDDR5 / GDDR6','현물 시세 있음','현물 주간 공개','계약가격과 분리'],
-   ['NAND TLC 512Gb / 1Tb','반영 완료','월별 wafer 계약가격 · 2025.10~2026.09','NAND 통합 가격지수'],
-   ['NAND TLC 256Gb / QLC 1Tb','가격 보고서 월별 발행 · 공개 과거 숫자는 제한','TrendForce 회원 리포트 중심','검증된 원자료 확보 후 추가'],
-   ['Enterprise SSD','일부 있음','OEM 계약가격 분기 단위','제품·용량별 별도 관리'],
-   ['HBM2E / HBM3E / HBM4','신뢰 가능한 공개 월별 표준가격 없음','고객·세대·용량·스택별 장기계약 중심','월별 숫자 미생성']
-  ]}/>
   <Notice>TrendForce 공개 페이지와 TEAMGROUP IR에서 실제로 추적 가능한 월별 수치만 반영했습니다. DDR4/DDR5의 추가 밀도, TLC 256Gb·QLC 1Tb는 월별 리포트가 발행되더라도 과거 수치 전체가 공개되어 있지 않아 이번 그래프에 임의로 채우지 않았습니다.</Notice>
   <Sources items={['TrendForce · DRAM Price Trends','TrendForce · NAND Flash Price Trends','TrendForce · NAND Flash Wafer Contract Price','TrendForce · DRAMeXchange Membership Plans']}/>
  </div>
