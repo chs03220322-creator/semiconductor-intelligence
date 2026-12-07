@@ -40,6 +40,12 @@ const menu:{id:Section;no:string;label:string;sub:string;icon:any}[]=[
 ];
 
 const sources=[
+  {name:'산업부 · 2026년 11월 수출입 동향',date:'2026-12-01',url:'https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view',desc:'11월 DDR5 16Gb·DDR4 8Gb·NAND 128Gb 고정거래가격과 반도체 수출액'},
+  {name:'SIA · 2026년 10월 글로벌 반도체 매출',date:'2026-12-04',url:'https://www.semiconductors.org/global-semiconductor-sales-increase-5-9-month-to-month-in-october/',desc:'10월 3개월 이동평균 1,827억 달러'},
+  {name:'WSTS · 2026년 가을 반도체 시장 전망',date:'2026-12-01',url:'https://www.wsts.org/76/Global-Semiconductor-Market-More-Than-Doubles-to-18T-in-2026-Projected-to-Reach-26T-in-2027',desc:'2026~2027 글로벌 매출 전망; SIA 실적·Gartner 전망과 별도'},
+  {name:'TrendForce · 2027~2028 AI 서버 출하 전망',date:'2026-12-04',url:'https://www.trendforce.com/presscenter/news/20261204-13338.html',desc:'전 세계 AI 서버 출하량 및 상위 9개 클라우드 사업자 CAPEX 전망'},
+  {name:'TrendForce · 2026년 3분기 NAND 업체 매출',date:'2026-12-02',url:'https://www.trendforce.com/presscenter/news/20261202-13336.html',desc:'주요 5개사 매출 추정과 SK하이닉스 그룹의 비트 출하 방향'},
+  {name:'미래에셋증권 · 2026~2027 기업용 SSD 전망',date:'2026-11-17',url:'https://img.securities.miraeasset.com/ezrlink/report/154/20261117085018920_ko.pdf',desc:'기업용 SSD bit 수요 증가율은 절대량에서 재계산한 2027년 전년비'},
   {name:'SIA · 2026년 3분기 글로벌 반도체 매출',date:'2026-11-03',url:'https://www.semiconductors.org/global-semiconductor-sales-increase-24-1-from-q2-2026-to-q3-2026/',desc:'3Q26 $517.7B, 9월 3개월 이동평균 $172.6B'},
   {name:'SIA · 2026년 1분기 글로벌 반도체 매출',date:'2026-05-04',url:'https://www.semiconductors.org/global-semiconductor-sales-increase-25-from-q4-2025-to-q1-2026/',desc:'1Q26 $298.5B'},
   {name:'SIA · 2026년 2분기 글로벌 반도체 매출',date:'2026-08-06',url:'https://www.semiconductors.org/global-semiconductor-sales-increase-35-1-from-q1-2026-to-q2-2026/',desc:'2Q26 $403.3B'},
@@ -134,20 +140,22 @@ const micronQuarterly=[
 const tsmcAnnual=[{year:'2023',value:69.30},{year:'2024',value:90.08},{year:'2025',value:122.42}];
 const nvidiaAnnual=[{year:'FY2024',value:60.922},{year:'FY2025',value:130.497},{year:'FY2026',value:215.938}];
 const nvidiaQuarterly=[{year:'1Q FY27',value:81.615},{year:'2Q FY27',value:96.221},{year:'3Q FY27',value:115.8}];
+// November monthly fixed-contract observations (USD per chip); release 2026-12-01.
+const novemberContractPrices={period:'Nov 26',label:'2026년 11월',ddr5:51.00,ddr4:28.00,nand:28.20};
 const pricesDdr5_16=[
  {year:'Oct 25',value:8.70},{year:'Nov 25',value:19.50},{year:'Dec 25',value:20.80},{year:'Jan 26',value:28.50},
  {year:'Feb 26',value:30.00},{year:'Mar 26',value:31.00},{year:'Apr 26',value:35.00},{year:'May 26',value:37.50},
- {year:'Jun 26',value:40.00},{year:'Jul 26',value:45.00},{year:'Aug 26',value:46.50},{year:'Sep 26',value:48.00},{year:'Oct 26',value:50.00}
+ {year:'Jun 26',value:40.00},{year:'Jul 26',value:45.00},{year:'Aug 26',value:46.50},{year:'Sep 26',value:48.00},{year:'Oct 26',value:50.00},{year:novemberContractPrices.period,value:novemberContractPrices.ddr5}
 ];
 const pricesDram8=[
  {year:'Oct 25',value:7.00},{year:'Nov 25',value:8.10},{year:'Dec 25',value:9.30},{year:'Jan 26',value:11.50},
  {year:'Feb 26',value:13.00},{year:'Mar 26',value:13.00},{year:'Apr 26',value:16.00},{year:'May 26',value:20.00},
- {year:'Jun 26',value:21.00},{year:'Jul 26',value:24.00},{year:'Aug 26',value:25.00},{year:'Sep 26',value:26.00},{year:'Oct 26',value:27.50}
+ {year:'Jun 26',value:21.00},{year:'Jul 26',value:24.00},{year:'Aug 26',value:25.00},{year:'Sep 26',value:26.00},{year:'Oct 26',value:27.50},{year:novemberContractPrices.period,value:novemberContractPrices.ddr4}
 ];
 const pricesNand=[
  {year:'Oct 25',value:4.35},{year:'Nov 25',value:5.19},{year:'Dec 25',value:5.74},{year:'Jan 26',value:9.46},
  {year:'Feb 26',value:12.67},{year:'Mar 26',value:17.73},{year:'Apr 26',value:24.16},{year:'May 26',value:26.50},
- {year:'Jun 26',value:28.80},{year:'Jul 26',value:30.10},{year:'Aug 26',value:30.48},{year:'Sep 26',value:30.61},{year:'Oct 26',value:30.61}
+ {year:'Jun 26',value:28.80},{year:'Jul 26',value:30.10},{year:'Aug 26',value:30.48},{year:'Sep 26',value:30.61},{year:'Oct 26',value:30.61},{year:novemberContractPrices.period,value:novemberContractPrices.nand}
 ];
 const pricesNandTlc512=[
  {year:'Oct 25',value:5.12},{year:'Nov 25',value:8.48},{year:'Dec 25',value:12.16},{year:'Jan 26',value:16.14},
@@ -176,9 +184,9 @@ const priceMomentum=(values:number[],cfg:ScoreConfig)=>{
 };
 // 공개 기관 전망: AI 서버 출하 +31%, Server DRAM bit 164→269, Enterprise SSD bit 4,384→6,680 (2026~2027) (십억 Gb).
 // Enterprise SSD는 NAND 전체의 부분집합이며 DRAM 수요와 합산하지 않고 별도 성장 신호로만 사용한다.
-const aiServerShipmentGrowth=31,serverDramBitCagr=growthPct(164,269,2),enterpriseSsdBitCagr=growthPct(4384,6680,1);
-// 2026년 3~4월은 월별 점수의 전월 비교 기준값, 그래프는 최근 6개월(5~10월)만 표시한다.
-const ddr5MomentumBase=[31,35,37.5,40,45,46.5,48,50],dram8MomentumBase=[13,16,20,21,24,25,26,27.5],nandMomentumBase=[17.7,24.2,26.5,28.8,30.1,30.5,30.6,30.6];
+const aiServerShipmentGrowth=31,serverDramBitCagr=growthPct(164,269,2),enterpriseSsdBitYoy=growthPct(4384,6680,1);
+// 2026년 3월부터의 입력은 모멘텀·전월 비교에 사용하고 그래프는 최근 6개월만 표시한다.
+const ddr5MomentumBase=[31,35,37.5,40,45,46.5,48,50,novemberContractPrices.ddr5],dram8MomentumBase=[13,16,20,21,24,25,26,27.5,novemberContractPrices.ddr4],nandMomentumBase=[17.7,24.2,26.5,28.8,30.1,30.5,30.6,30.6,novemberContractPrices.nand];
 function financialMomentum(rows:{revenue:number;op:number;margin:number}[],inventoryValues:number[]){
  const current=rows[rows.length-1],previous=rows[rows.length-2];
  if(!current||!previous||!previous.revenue||inventoryValues.length<2||!inventoryValues[0])return {revenueGrowth:0,marginDelta:0,inventoryGrowth:0,inventoryScore:NEUTRAL_SCORE,score:NEUTRAL_SCORE};
@@ -193,7 +201,7 @@ function calculateCycleScores(cfg:ScoreConfig){
  const demandItems=[
   {name:'AI 서버 출하 증가율',growth:aiServerShipmentGrowth,score:growthScore(aiServerShipmentGrowth)},
   {name:'Server DRAM bit 수요 CAGR',growth:serverDramBitCagr,score:growthScore(serverDramBitCagr)},
-  {name:'Enterprise SSD bit 수요 CAGR',growth:enterpriseSsdBitCagr,score:growthScore(enterpriseSsdBitCagr)}
+  {name:'Enterprise SSD bit 수요 증가율 · 2027F YoY',growth:enterpriseSsdBitYoy,score:growthScore(enterpriseSsdBitYoy)}
  ];
  const demandScore=Math.round(demandItems.reduce((sum,item)=>sum+item.score,0)/demandItems.length);
  const ddr5=priceMomentum(ddr5MomentumBase,cfg),dram8=priceMomentum(dram8MomentumBase,cfg),nand=priceMomentum(nandMomentumBase,cfg);
@@ -220,7 +228,7 @@ function calculateCycleScores(cfg:ScoreConfig){
  return {demandScore,priceScore,supplyScore,financialScore,inventoryScore,totalScore,priceWeight,supplyWeight,inventoryWeight,financialWeight,ddr5,dram8,nand,dramScore,demandItems,companyItems,avgDramMonthly,latestDramMonthly,cycleSignal};
 }function monthlyCycleScoreSeries(cfg:ScoreConfig){
  const current=calculateCycleScores(cfg);
- const periods=['Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26'];
+ const periods=['Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26',novemberContractPrices.period];
  const monthly=periods.slice(1).map((period,seriesIndex)=>{
   const monthIndex=seriesIndex+1;
   const ddr5=priceMomentum(ddr5MomentumBase.slice(0,monthIndex+1),cfg);
@@ -231,8 +239,9 @@ function calculateCycleScores(cfg:ScoreConfig){
   const total=Math.round((current.demandScore*cfg.demandWeight+priceScore*current.priceWeight+current.supplyScore*current.supplyWeight+current.inventoryScore*current.inventoryWeight+current.financialScore*current.financialWeight)/100);
   return {year:period,value:total,ddr5Score:ddr5.score,dram8Score:dram8.score,nandScore:nand.score,dramScore,priceScore};
  });
- return monthly.slice(1).map((point,index)=>{
-  const previous=monthly[index];
+ const visibleStart=Math.max(1,monthly.length-6);
+ return monthly.slice(visibleStart).map((point,index)=>{
+  const previous=monthly[visibleStart+index-1];
   const scoreDelta=point.value-previous.value;
   const drivers=[
    {name:'DDR5 16Gb',delta:point.ddr5Score-previous.ddr5Score},
@@ -423,6 +432,15 @@ function Overview({period,setPeriod,scoreConfig,onScoreConfigChange}:{period:Per
  const demandWeight=scoreConfig.demandWeight;
  const scores=calculateCycleScores(scoreConfig),aiDemandScore=scores.demandScore,priceMomentumScore=scores.priceScore,financialScore=scores.financialScore,inventoryScore=scores.inventoryScore,liveCycleScore=scores.totalScore;
  const monthlyScores=monthlyCycleScoreSeries(scoreConfig);
+ const latestPriceCards=[
+  {name:'DDR5 16Gb',series:pricesDdr5_16},
+  {name:'DDR4 8Gb',series:pricesDram8},
+  {name:'NAND 128Gb MLC',series:pricesNand}
+ ].map(({name,series})=>{
+  const latest=series[series.length-1],prior=series[series.length-2];
+  const change=(latest.value/prior.value-1)*100;
+  return {name,value:'$'+latest.value.toFixed(2),change:(change>0?'+':'')+change.toFixed(1)+'%'};
+ });
  const previousMonthDelta=monthlyScores[monthlyScores.length-1]?.scoreDelta;
  const previousMonthLabel=previousMonthDelta==null?'전월 비교 불가':previousMonthDelta===0?'+0점':`전월 대비 ${previousMonthDelta>0?'+':''}${previousMonthDelta}점`;
  const data=market.slice(-Number(period[0]));
@@ -443,13 +461,11 @@ function Overview({period,setPeriod,scoreConfig,onScoreConfigChange}:{period:Per
    </div>
   </div>
   <div className="stats-grid three">
-   <Stat label="DDR5 16Gb · 2026년 10월" value="$50.0" sub="전월 대비 +4.2% · 공개 고정가격"/>
-   <Stat label="DRAM 8Gb · 2026년 10월" value="$27.5" sub="전월 대비 +5.8% · 공개 기준가격"/>
-   <Stat label="NAND 128Gb · 2026년 10월" value="$30.6" sub="전월 대비 0.0% · 공개 기준가격"/>
+   {latestPriceCards.map(card=><Stat key={card.name} label={card.name+' · '+novemberContractPrices.label} value={card.value} sub={'전월 대비 '+card.change+' · 공개 고정거래가격'}/>)}
   </div>
   <div className="panel"><div className="panel-head"><div><h3>핵심 사이클 지표</h3><p>공개된 수요 전망·가격·분기 실적만 점수화하고 비공개 항목은 분리 표시</p></div><Pill tone="blue">5개 축 · 공개자료 기반</Pill></div>
    <Table headers={['핵심 신호','현재 점수/상태','계산 기준']} rows={[
-    ['AI·메모리 수요',aiDemandScore+'점',<>AI 서버 출하 <span className="tone-up">+31%</span>, Server DRAM bit CAGR, Enterprise SSD bit CAGR 공개 전망</>],
+    ['AI·메모리 수요',aiDemandScore+'점',<>AI 서버 출하 <span className="tone-up">+31%</span>, Server DRAM bit CAGR, Enterprise SSD bit 2027F YoY 공개 전망</>],
     ['메모리 가격',priceMomentumScore+'점','DDR5·DRAM 8Gb·NAND 128Gb 공개 가격 모멘텀; DRAM 16Gb 유사계열 중복 제외'],
     ['공급 전망',scores.supplyScore+'점','TrendForce 공개 전망 방향성: DRAM 공급 타이트·NAND 공급 완화/과잉 위험'],
     ['기업 전체 재고',inventoryScore+'점','삼성·SK하이닉스·Micron 공시 재고 증감률과 매출 증감률의 차이'],
@@ -459,7 +475,7 @@ function Overview({period,setPeriod,scoreConfig,onScoreConfigChange}:{period:Per
    <Notice>종합점수 = AI 수요 {demandWeight}% + 나머지 비중을 가격 40%·공급 25%·재고 20%·기업 실적 15%로 자동 배분합니다. 가격 내부는 DRAM {scoreConfig.dramShare}%·NAND {100-scoreConfig.dramShare}%, 가격 모멘텀은 관측구간 평균 {scoreConfig.avgMomentumShare}%·최근 월 {100-scoreConfig.avgMomentumShare}%로 계산합니다. 가격 점수에서 상관성이 높은 DRAM 16Gb 계열은 DDR5와의 중복을 피하기 위해 제외하고 별도 참고지표로만 표시합니다. 공급 점수는 TrendForce 공개 전망의 방향성 점수(DRAM 64, NAND 38)를 제품 비중으로 합산한 정성적 proxy이며 실제 bit 공급량 추정치가 아닙니다. 수요는 AI 서버 출하·Server DRAM bit·Enterprise SSD bit 공개 전망을 동일 가중 평균합니다. 기업 전체 재고는 삼성(3Q26 ₩2.411T vs 2Q26 ₩2.618T), SK하이닉스(₩19.356T vs ₩17.986T), Micron(FY26 Q4 $10.372B vs Q3 $8.567B)의 공시 수치를 사용해 매출 증감률 대비 재고 증감률을 반영합니다. 제품별 재고·고객 재고·재고일수·수율·가동률은 공개 비교 데이터가 부족해 점수에서 제외합니다.</Notice>
   </div>
   <div className="period-bar"><div><b>글로벌 반도체 시장 규모</b><span>장기 사이클 확인용 · SIA 연간 actual</span></div><div style={{display:'grid',gap:4,minWidth:150}}><input aria-label="산업사이클 그래프 표시 기간" type="range" min="3" max="6" step="1" value={Number(period[0])} onChange={e=>setPeriod((e.target.value+'Y') as Period)} style={{width:'100%',accentColor:'var(--accent,#68c5d4)'}}/><div style={{display:'flex',justifyContent:'space-between',fontSize:11,color:'var(--muted,#888)'}}><span>3년</span><b>최근 {period[0]}년</b><span>6년</span></div></div></div>
-  <div className="panel"><LineChart data={data} keyName="value" label="Global semiconductor sales · USD bn" height={190}/><Table headers={['연도','시장 매출','전년 대비']} rows={data.map((x)=>{const i=market.findIndex(m=>m.year===x.year);const previous=i>0?market[i-1]:null;const growth=previous?(x.value/previous.value-1)*100:null;const rateCell=growth===null?'—':<span className={'tone-'+(growth>0?'up':growth<0?'down':'flat')}>{growth>0?'+':''}{growth.toFixed(1)}%</span>;return [x.year,x.value.toFixed(1)+'B',rateCell];})}/><Sources items={['SIA · 2025년 연간 글로벌 반도체 매출']}/></div>
+  <div className="panel"><LineChart data={data} keyName="value" label="Global semiconductor sales · USD bn" height={190}/><Table headers={['연도','시장 매출','전년 대비']} rows={data.map((x)=>{const i=market.findIndex(m=>m.year===x.year);const previous=i>0?market[i-1]:null;const growth=previous?(x.value/previous.value-1)*100:null;const rateCell=growth===null?'—':<span className={'tone-'+(growth>0?'up':growth<0?'down':'flat')}>{growth>0?'+':''}{growth.toFixed(1)}%</span>;return [x.year,x.value.toFixed(1)+'B',rateCell];})}/><Notice>SIA 12월 4일 발표: 10월 글로벌 반도체 매출은 1,827억 달러(3개월 이동평균), 전월 대비 +5.9%, 전년 동월 대비 +149.9%입니다. 산업부 12월 1일 발표: 11월 한국 반도체 수출액은 629.8억 달러(전년 동월 대비 +264.9%)입니다. 두 지표는 기간과 집계 범위가 달라 직접 비교하지 않습니다.</Notice><Sources items={['SIA · 2025년 연간 글로벌 반도체 매출','SIA · 2026년 10월 글로벌 반도체 매출','산업부 · 2026년 11월 수출입 동향']}/></div>
   <Insights/>
  </>;
 }
@@ -479,13 +495,13 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
   </div>
  </div>
  <div className="panel">
-  <div className="panel-head"><div><h3>{dramRate?'DRAM 월별 상승률':'DRAM 월별 가격'}</h3><p className="muted">{dramRate?'직전 공개 시점 대비 증감률 (%) · DDR5 16Gb와 DDR4 8Gb':'USD/chip · DDR5 16Gb와 DDR4 8Gb · 2025년 10월~2026년 10월'}</p></div><div className="semi-price-chart-actions"><Pill tone="blue">DRAM 통합 그래프</Pill><button className="semi-price-rate-toggle" type="button" aria-pressed={dramRate} onClick={()=>setDramRate(value=>!value)}>상승률</button></div></div>
+  <div className="panel-head"><div><h3>{dramRate?'DRAM 월별 상승률':'DRAM 월별 가격'}</h3><p className="muted">{dramRate?'직전 공개 시점 대비 증감률 (%) · DDR5 16Gb와 DDR4 8Gb':'USD/chip · DDR5 16Gb와 DDR4 8Gb · 2025년 10월~2026년 11월'}</p></div><div className="semi-price-chart-actions"><Pill tone="blue">DRAM 통합 그래프</Pill><button className="semi-price-rate-toggle" type="button" aria-pressed={dramRate} onClick={()=>setDramRate(value=>!value)}>상승률</button></div></div>
   <MultiLineChart priceRate={dramRate} showPointLabel label="DRAM monthly contract prices: DDR5 16Gb and DDR4 8Gb, USD per chip" height={225} zeroBaseline={false} series={[
    {name:'DDR5 16Gb (2G×8)',unit:'USD/chip',data:pricesDdr5_16},
    {name:'DDR4 8Gb (1G×8)',unit:'USD/chip',data:pricesDram8}
   ]}/>
-  <Notice>두 계열 모두 TrendForce 기준 월간 고정거래가격이며 USD/칩으로 단위가 같습니다. DDR5 16Gb는 TEAMGROUP 2026 Q4 IR 자료의 2025.10~2026.09 값과 2026년 10월 산업부 공개 기준가격을 연결했습니다. DDR4 8Gb도 동일 IR 자료의 2025.10~2026.09와 10월 공개 고정가격을 사용했습니다.</Notice>
-  <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','산업부 · 2026년 10월 수출입 동향','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이']}/>
+  <Notice>두 계열 모두 TrendForce 기준 월간 고정거래가격이며 USD/칩으로 단위가 같습니다. 2025.10~2026.09는 TEAMGROUP 2026 Q4 IR 자료를 사용했고, 최근 값에는 2026년 10월 공개 고정가격과 산업부의 11월 공개 고정거래가격을 연결했습니다.</Notice>
+  <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','산업부 · 2026년 10월 수출입 동향','산업부 · 2026년 11월 수출입 동향','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이']}/>
  </div>
  <div className="panel">
   <div className="panel-head"><div><h3>{nandRate?'NAND 월별 상승률':'NAND 월별 가격'}</h3><p className="muted">{nandRate?'제품별 직전 공개 시점 대비 증감률 (%)':'제품별 단위가 달라 각 시계열의 최초 공개월을 100으로 환산한 가격지수'}</p></div><div className="semi-price-chart-actions"><Pill tone="blue">NAND 통합 그래프</Pill><button className="semi-price-rate-toggle" type="button" aria-pressed={nandRate} onClick={()=>setNandRate(value=>!value)}>상승률</button></div></div>
@@ -494,13 +510,13 @@ function Pricing({scoreConfig}:{scoreConfig:ScoreConfig}){
    {name:'TLC 512Gb (USD/wafer)',unit:'USD/wafer',data:pricesNandTlc512},
    {name:'TLC 1Tb (USD/wafer)',unit:'USD/wafer',data:pricesNandTlc1tb}
   ]}/>
-  <Notice>NAND 128Gb MLC는 USD/칩, TLC 512Gb·1Tb는 USD/웨이퍼 계약가격으로 단위가 서로 다릅니다. 따라서 실제 달러 가격을 같은 축에 직접 겹치지 않고, 각 제품 최초 공개월=100인 가격지수로 비교합니다. 그래프의 점을 누르면 실제 가격·단위와 지수, 직전 공개월 대비 변화율을 확인할 수 있습니다. TLC 시계열은 TEAMGROUP 2026 Q4 IR 자료의 TrendForce 월별 계약가격(2025.10~2026.09), MLC 128Gb는 공개 월별 고정거래가격(2025.10~2026.10)입니다.</Notice>
-  <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이','TrendForce · NAND Flash Wafer Contract Price','산업부 · 2026년 10월 ICT 수출입 동향']}/>
+  <Notice>NAND 128Gb MLC는 USD/칩, TLC 512Gb·1Tb는 USD/웨이퍼 계약가격으로 단위가 서로 다릅니다. 따라서 실제 달러 가격을 같은 축에 직접 겹치지 않고, 각 제품 최초 공개월=100인 가격지수로 비교합니다. 그래프의 점을 누르면 실제 가격·단위와 지수, 직전 공개월 대비 변화율을 확인할 수 있습니다. TLC 시계열은 TEAMGROUP 2026 Q4 IR 자료의 TrendForce 월별 계약가격(2025.10~2026.09), MLC 128Gb는 공개 월별 고정거래가격(2025.10~2026.11)입니다.</Notice>
+  <Sources items={['TEAMGROUP · 2026 Q4 기업설명회 자료','BonusCHIP · 2026년 10월 메모리 고정거래가격 월별 추이','TrendForce · NAND Flash Wafer Contract Price','산업부 · 2026년 10월 ICT 수출입 동향','산업부 · 2026년 11월 수출입 동향']}/>
  </div>
  <div className="panel">
   <div className="panel-head"><div><h3>가격 데이터 점검</h3><p className="muted">공개 빈도와 실제 계약가격 공개 여부를 구분했습니다.</p></div></div>
   <Table headers={['제품군','월별 가격 데이터','공개 접근성·주기','시트 반영 원칙']} rows={[
-   ['DDR4 8Gb / DDR5 16Gb','반영 완료','월별 계약가격 · 2025.10~2026.10','DRAM 통합 그래프'],
+   ['DDR4 8Gb / DDR5 16Gb','반영 완료','월별 계약가격 · 2025.10~2026.11','DRAM 통합 그래프'],
    ['DDR4 16Gb / DDR5 8Gb','월별 공개 자료 일부 확인','제품별 과거 월간 계약가 전체 시계열 접근 제한','검증된 월별 값 확보 후 추가'],
    ['Server DDR5 RDIMM / PC UDIMM','현물 시세 있음 · 계약 ASP 제한적','모듈 현물 주간 · 장기계약 비공개','DRAM 칩 가격과 별도 기준으로 관리'],
    ['LPDDR4X / LPDDR5X','일부 있음','모바일 DRAM 계약가격 분기 단위 공개가 일반적','월별 보간 금지'],
@@ -520,7 +536,7 @@ function Demand(){
  const demandItems=[
   {name:'AI 서버 출하 증가율 · 2026 전망',growth:aiServerShipmentGrowth,score:growthScore(aiServerShipmentGrowth)},
   {name:'Server DRAM bit 수요 CAGR · 2026~2028',growth:serverDramBitCagr,score:growthScore(serverDramBitCagr)},
-  {name:'Enterprise SSD bit 수요 CAGR · 2026~2028',growth:enterpriseSsdBitCagr,score:growthScore(enterpriseSsdBitCagr)}
+  {name:'Enterprise SSD bit 수요 증가율 · 2027F YoY',growth:enterpriseSsdBitYoy,score:growthScore(enterpriseSsdBitYoy)}
  ];
  const aiDemandScore=Math.round(demandItems.reduce((sum,item)=>sum+item.score,0)/demandItems.length);
  return <>
@@ -537,18 +553,18 @@ function Demand(){
   </div>
   <Table headers={["평가 항목","원자료 성장률","환산 점수","반영 방식"]} rows={demandItems.map(item=>[item.name,<span className={'tone-'+(item.growth>0?'up':item.growth<0?'down':'flat')}>{item.growth.toFixed(1)}%</span>,item.score.toFixed(0),"수요 점수 동일 가중"])}/>
   <Notice>성장 점수는 중립 50점 + 성장률×0.65로 0~100점에 환산합니다. 세 지표는 공개 기관 전망치이며 실제 출하 실적이 아닙니다. Enterprise SSD는 전체 NAND 수요의 부분집합이므로 DRAM bit 수요와 물량을 합산하지 않고 성장 신호로만 사용합니다. 이 점수는 산업 비교용 proxy이며 통계적으로 검증된 예측모형은 아닙니다.</Notice>
-  <Sources items={["SUMCO · 4Q-2025 Results, pp.13-14 (2026-02-10)","미래에셋증권 · SK하이닉스 산업분석 (2026-10-06), 표 5","TrendForce · 2026년 AI 서버 출하 전망 (2026-08-03)"]}/>
+  <Sources items={["SUMCO · 4Q-2025 Results, pp.13-14 (2026-02-10)","미래에셋증권 · SK하이닉스 산업분석 (2026-10-06), 표 5","TrendForce · 2026년 AI 서버 출하 전망 (2026-08-03)","미래에셋증권 · 2026~2027 기업용 SSD 전망"]}/>
  </div>
  <div className="panel"><h3>글로벌 DRAM 수요</h3><p className="muted">증권사 산업 전망에 수록된 시장 전체 DRAM 수요 · 단위: 십억 Gb</p><MultiLineChart label="Global DRAM bit demand: Total and Server" series={[{name:"Total DRAM",unit:"십억 Gb",data:[{year:"2026E",value:391},{year:"2027E",value:489},{year:"2028E",value:614}]},{name:"Server DRAM",unit:"십억 Gb",data:[{year:"2026E",value:164},{year:"2027E",value:216},{year:"2028E",value:269}]}]}/><Notice>Server DRAM은 전체 DRAM에 포함되므로 합산하지 않습니다.</Notice><Sources items={["미래에셋증권 · SK하이닉스 산업분석 (2026-10-06), 표 5"]}/></div>
  <div className="panel"><h3>글로벌 NAND 수요</h3><p className="muted">시장 전체 NAND 수요와 그 안에 포함되는 Enterprise SSD 수요 · 단위: 십억 Gb · 1GB=8Gb 환산</p><MultiLineChart label="Global NAND bit demand: Total and Enterprise SSD" series={[{name:"Total NAND",unit:"십억 Gb",data:[{year:"2020",value:3249.6},{year:"2021",value:4539.2},{year:"2022",value:5411.2},{year:"2023",value:6013.6},{year:"2024",value:6969.6},{year:"2025",value:8064.0},{year:"2026E",value:9760},{year:"2027E",value:11584},{year:"2028S",value:14132.5}]},{name:"Enterprise SSD",unit:"십억 Gb",data:[{year:"2020",value:596.8},{year:"2021",value:892.8},{year:"2022",value:1284.0},{year:"2023",value:1102.4},{year:"2024",value:1667.2},{year:"2025",value:2376.0},{year:"2026E",value:4384},{year:"2027E",value:6680},{year:"2028S",value:8684}]}]}/><Notice>2020~2025: 미래에셋 4월 자료. 2026~2027: 미래에셋 11월 17일 표 2의 전체 및 기업용 SSD 절대량(bn GB ×8). 2028S: 자체 시나리오(전체 +22%, 기업용 +30%), 기관 확정 전망 아님. 기업용 SSD는 전체 NAND에 포함됩니다. 기업용 증가율은 절대량에서 재계산(2026 +84.5%, 2027 +52.4%); 보고서의 별도 성장률 행과 불일치하여 혼용하지 않습니다. Kioxia는 2026년 10% 후반, 2027년 20% 초반 성장 전망. TrendForce 11월 19일은 2027년 공급 +25~30%와 중국 CSP 주문 축소를 전망합니다.</Notice><Table headers={["연도","전체 NAND YoY","기업용 SSD YoY","기업용 비중"]} rows={[[ "2025","—","—","29.5%"],...[[2026,9760,8064,4384,2376],[2027,11584,9760,6680,4384],[2028,14132.5,11584,8684,6680]].map(([y,t,pt,e,pe])=>[y===2028?"2028S":y+"E","+"+((t/pt-1)*100).toFixed(1)+"%","+"+((e/pe-1)*100).toFixed(1)+"%",(e/t*100).toFixed(1)+"%"])]}/><p><a href="https://img.securities.miraeasset.com/ezrlink/report/154/20261117085018920_ko.pdf" target="_blank" rel="noreferrer">미래에셋 2026.11.17 표 2</a> · <a href="https://www.trendforce.com/presscenter/news/20261119-13314.html" target="_blank" rel="noreferrer">TrendForce 2026.11.19</a> · <a href="https://www.kioxia-holdings.com/content/dam/kioxia-hd/en-jp/ir/library/event/asset/Investor-Day-2026-Eng-QA.pdf" target="_blank" rel="noreferrer">Kioxia 2026 Investor Day</a></p><Sources items={["미래에셋증권 · 반도체 NAND 수요 전망 (2026-04-13), 표 4"]}/></div>
  <div className="panel"><h3>AI 서버당 메모리 용량</h3><p className="muted">서버 한 대에 탑재되는 평균 용량 전망 · 단위: TB/server</p><MultiLineChart label="DRAM capacity per AI server: Training and Inference" series={[{name:"Training (학습)",unit:"TB/server",data:[{year:"2024",value:8.3},{year:"2025",value:12.3},{year:"2026",value:14.7},{year:"2027",value:17.1},{year:"2028",value:18.9},{year:"2029",value:20.0}]},{name:"Inference (추론)",unit:"TB/server",data:[{year:"2024",value:2.3},{year:"2025",value:3.3},{year:"2026",value:4.3},{year:"2027",value:5.3},{year:"2028",value:6.2},{year:"2029",value:6.6}]}]}/><Notice>서버 출하량과 구분되는 서버 1대당 평균 DRAM 탑재량 전망입니다.</Notice><Sources items={["JPX · Wafer Demand Forecast for Leading-Edge DRAM in AI Servers (2026-02-09)"]}/></div>
  <div className="panel"><h3>기관별 수요 전망</h3><Table headers={["기관·발표일","수요 전망","핵심 내용"]} rows={[
- ["TrendForce · 2026.11.16",<>2027년 AI 서버 출하량 약 <span className="tone-up">+30%</span></>,"2027년 출하 강세, 2028년 성장 둔화 전망. ASIC 출하량은 2027년 GPU를 추월할 것으로 전망"],
+ ["TrendForce · 2026.12.04",<>2027년 세계 AI 서버 출하량 <span className="tone-up">+30%에 근접</span>, 2028년 약 +10%</>,"2027년 직전 전망은 +36%. 각 수치는 전년 대비 출하량 전망이며 2026년 점수 입력과 별개입니다."],
  ["TrendForce · 2026.07.30","2027년 DRAM 수급 타이트","HBM 생산능력 배분과 AI 서버 수요로 DRAM bit 공급 증가가 수요를 따라가기 어렵다고 분석"],
  ["TrendForce · 2026.11.20~25","NAND 수요 전망 하향 조정","중국 CSP의 enterprise SSD 주문 축소로 공급과잉 시점이 앞당겨질 수 있음. DRAM은 공급 부족이 이어지지만 구매자 신중론과 가격 상승폭 둔화 가능성"],
  ["Gartner · 2026.08.24","2026년 메모리 매출 $837B, 2027년 $1.08T","AI 데이터센터와 메모리 가격 상승이 시장 매출 성장을 견인. 매출 전망이며 bit 수요와는 구분"],
  ["TrendForce · 2026.09.29","2027년 HBM 공급 제약 지속","HBM4 비중 증가와 공급 제약으로 2027년 HBM blended ASP 상승 전망"]
- ]}/><Notice>기관별 전망은 발표 시점과 정의가 다릅니다. 매출액·출하량·bit 수요·wafer 투입량을 동일 지표처럼 비교하지 않습니다. NAND는 DRAM과 달리 2027년 공급 증가에 따른 수급 완화 가능성이 제기되고 있습니다.</Notice></div>
+ ]}/><Notice>기관별 전망은 발표 시점과 정의가 다릅니다. 매출액·출하량·bit 수요·wafer 투입량을 동일 지표처럼 비교하지 않습니다. NAND는 DRAM과 달리 2027년 공급 증가에 따른 수급 완화 가능성이 제기되고 있습니다.</Notice><Sources items={["TrendForce · 2027~2028 AI 서버 출하 전망"]}/></div>
  <div className="panel"><h3>메모리 수요 진단</h3><Table headers={["제품","기관 전망의 방향","판단"]} rows={[
  ["HBM","AI accelerator 세대 전환과 HBM 탑재량 증가, 2027년까지 공급 제약","수요 강세·공급 제약 지속"],
  ["Server DRAM","AI 서버 출하 증가와 서버당 DRAM 용량 상승","bit 수요 성장 강세"],
@@ -609,7 +625,7 @@ function Capex(){return <>
   ['Alphabet','3Q26','$51.4B','PPE purchases'],
   ['Microsoft','FY27 Q1','$45.2B','CAPEX incl. finance leases'],
   ['Meta','3Q26','$34.91B','CAPEX incl. finance lease principal']
- ]}/><Sources items={['Amazon · 3Q26 실적','Alphabet · 3Q26 실적발표 콜','Microsoft · FY2027 Q1 실적발표 콜','Meta · 3Q26 SEC 10-Q']}/></div>
+ ]}/><Sources items={['Amazon · 3Q26 실적','Alphabet · 3Q26 실적발표 콜','Microsoft · FY2027 Q1 실적발표 콜','Meta · 3Q26 SEC 10-Q']}/><Notice>TrendForce 12월 4일 전망: 상위 9개 글로벌 클라우드 사업자의 합산 CAPEX는 2027년 약 1조 4,600억 달러(전년 대비 +55%), 2028년 약 1조 6,700억 달러입니다. 위 4개사의 공시 실적과 집계 범위가 다르며 전액이 AI 전용 투자는 아닙니다.</Notice><Sources items={['TrendForce · 2027~2028 AI 서버 출하 전망']}/></div>
  <div className="panel"><h3>빅테크 연간 CAPEX</h3><Table headers={['기업','회계기간','CAPEX','정의']} rows={[
   ['Amazon','CY2025','$128.32B','Gross PPE purchases'],
   ['Alphabet','CY2025','$91.4B','PPE purchases'],
@@ -670,7 +686,7 @@ function Cycles(){
   ]}/>
 
   <Notice>2025년 글로벌 반도체 매출은 SIA 실적 791.7십억 달러와 Gartner 추정 809.0십억 달러가 서로 다른 출처·시점의 수치입니다. 두 값을 하나로 합치지 않고 별도 선·열로 표시합니다. 메모리 시장은 Gartner 추정·전망 계열이며, 전체 반도체 시장과 중복 합산하지 않습니다. 2026~2027년은 전망치로 실제 실적이 아닙니다. 모든 그래프 값은 2026년 11월 30일 기준 환율 1달러=1,338.65원으로 일괄 환산한 조 원이며, 과거 각 연도 당시의 환율을 적용한 원화 실적은 아닙니다.</Notice>
-  <Sources items={['SIA · 2025년 연간 글로벌 반도체 매출','Gartner · 2026년 반도체 시장 공개 전망']}/>
+  <Notice>별도 기관 전망: WSTS 12월 1일 가을 전망은 글로벌 반도체 매출을 2026년 약 1.8조 달러, 2027년 약 2.6조 달러로 봤습니다. 위 Gartner 전망과 합치거나 확정 실적으로 표시하지 않습니다.</Notice><Sources items={['SIA · 2025년 연간 글로벌 반도체 매출','Gartner · 2026년 반도체 시장 공개 전망','WSTS · 2026년 가을 반도체 시장 전망']}/>
  </div>
  <div className="panel"><div className="panel-head"><div><h3>반도체 공급 전망</h3><p>회사 내부 생산계획이 아닌 공개 시장조사기관의 산업 전망</p></div><Pill tone="blue">공개 전망</Pill></div>
   <Table headers={['시장','공개 전망','사이클 해석']} rows={[
@@ -685,7 +701,7 @@ function Cycles(){
 }
 function Insights(){return <>
  <Title eyebrow="01 / INVESTMENT FRAMEWORK" title="업황별 투자 시나리오 & 인사이트" desc="산업 사이클 점수와 공개 실적·가격·투자 신호를 바탕으로 상승·기준·하락 시나리오와 핵심 리스크를 점검합니다. 주가 목표·유료 컨센서스는 사용하지 않습니다."/>
- <div className="grid-3"><div className="scenario bull"><Pill tone="green">BULL CASE</Pill><h3>AI 인프라 투자 지속</h3><p>HBM4 양산 확대, Server DDR5 수요, QLC/eSSD 수요가 공급 증가를 흡수. 삼성은 2027 AI 수요가 업계 공급을 크게 웃돌 것으로 전망.</p><strong>확인 변수: HBM4 출하·서버 DDR5·CAPEX</strong></div><div className="scenario base"><Pill tone="blue">BASE CASE</Pill><h3>성장률 정상화</h3><p>AI 서버 수요는 견조하지만 메모리 가격 부담으로 PC·모바일의 구매량과 교체 수요가 둔화. NAND 기준가격은 최근 보합.</p><strong>확인 변수: NAND 가격·PC OEM 수요·제품 믹스</strong></div><div className="scenario bear"><Pill tone="amber">BEAR CASE</Pill><h3>CAPEX ROI·공급 조정</h3><p>하이퍼스케일러 투자가 매출·현금흐름으로 충분히 회수되지 않거나, 신규 팹·공정전환 공급이 수요를 앞서면 가격과 ASP가 하락할 수 있음.</p><strong>확인 변수: FCF·재고·CAPEX 가이던스</strong></div></div>
+ <div className="grid-3"><div className="scenario bull"><Pill tone="green">BULL CASE</Pill><h3>AI 인프라 투자 지속</h3><p>HBM4 양산 확대, Server DDR5 수요, QLC/eSSD 수요가 공급 증가를 흡수. 삼성은 2027 AI 수요가 업계 공급을 크게 웃돌 것으로 전망.</p><strong>확인 변수: HBM4 출하·서버 DDR5·CAPEX</strong></div><div className="scenario base"><Pill tone="blue">BASE CASE</Pill><h3>성장률 정상화</h3><p>AI 서버 수요는 견조하지만 메모리 가격 부담으로 PC·모바일의 구매량과 교체 수요가 둔화. 11월 범용 NAND MLC 계약가격은 전월 대비 하락.</p><strong>확인 변수: NAND 가격·PC OEM 수요·제품 믹스</strong></div><div className="scenario bear"><Pill tone="amber">BEAR CASE</Pill><h3>CAPEX ROI·공급 조정</h3><p>하이퍼스케일러 투자가 매출·현금흐름으로 충분히 회수되지 않거나, 신규 팹·공정전환 공급이 수요를 앞서면 가격과 ASP가 하락할 수 있음.</p><strong>확인 변수: FCF·재고·CAPEX 가이던스</strong></div></div>
  <div className="panel"><h3>주요 상승·하락 리스크</h3><Table headers={['구분','요인','투자 해석']} rows={[
   ['상승','AI 서버·agentic AI 인프라 확장','HBM·서버 DRAM·eSSD 수요를 지지'],
   ['상승','선단 공정·신규 팹의 긴 리드타임','공급 반응이 늦어 타이트한 수급 지속 가능'],
@@ -696,7 +712,7 @@ function Insights(){return <>
   ['하락','제품별 재고·ASP 공개 부족','현재 호황의 후반부 여부를 확정하기 어려움']
  ]}/><Sources items={['Samsung Electronics · 3Q26 실적','SK hynix · 3Q26 실적','Alphabet · 3Q26 실적발표 콜','Amazon · 3Q26 실적']}/></div>
  <div className="panel"><h3>다음 업데이트에서 우선 확인할 항목</h3><Table headers={['우선순위','지표','확인할 변화']} rows={[
-  ['1','DRAM 8Gb·NAND 128Gb 공개 기준가격','11월 가격 발표 시 상승 지속·보합·하락 여부; 서로 다른 DRAM/DDR5 가격 계열을 혼합하지 않음'],
+  ['1','DRAM 8Gb·NAND 128Gb 공개 기준가격','다음 월간 계약가격의 상승 지속·보합·하락 여부; 서로 다른 DRAM/DDR5 가격 계열을 혼합하지 않음'],
   ['2','Server DDR5·HBM4','삼성·SK의 Q4 출하·제품 믹스 및 장기계약 코멘트'],
   ['3','PC·모바일 수요','가격 인상 이후 출하량·OEM 구매 조정 신호'],
   ['4','SSD 수출','11월 월간 수출과 1~10일 잠정치의 차이'],
@@ -893,8 +909,9 @@ function Supply(){return <>
  <SupplyPanel title="NAND bit 생산량" unit="원자료 수치 (환산 단위 미검증)" years={['2020','2021','2022','2023','2024','2025','2026E','2027E','2028E']} series={supplyNand} description="미래에셋 2026.4.13 표 5 · 보고서 원수치(8Gb 환산 규모, 표기 단위 확인 필요)"/>
  <SupplyPanel title="HBM bit 출하량" unit="십억 Gb" years={['2023','2024','2025','2026E','2027E','2028E']} series={supplyHbm} description="iM증권 Stress Test 2026.11.04 표 13 · 과거 추정 및 2026년 이후 전망 · 출하량 기준"/>
  <p className="muted">HBM은 DRAM의 부분집합으로 중복 합산하지 않습니다. HBM 출하량과 DRAM 생산량은 별도 지표입니다.</p>
+
  <FabCampusMaps/>
- <div className="panel"><h3>신규 팹 일정</h3><Table headers={['연도','기업','팹','제품','예상 단계']} rows={[[2026,'삼성전자','P4','DRAM·HBM','증설'],[2026,'SK하이닉스','M15X','DRAM·HBM','증설'],[2027,'삼성전자','P5','DRAM·NAND','장비 반입 전망'],[2027,'SK하이닉스','Y1','DRAM','2월 첫 클린룸 목표'],[2027,'Micron','ID1·퉁뤄','DRAM','초기 생산 전망'],[2028,'삼성전자','P5','DRAM·NAND','순차 가동 전망'],[2028,'SK하이닉스','M17','NAND','12월 첫 클린룸 목표'],[2028,'Micron','싱가포르','NAND','신규 생산 전망'],[2029,'SK하이닉스','Y2','DRAM·HBM','6월 첫 클린룸 목표'],[2033,'SK하이닉스','Y1~Y4','메모리','4개 팹 건설 완료 목표']]}/><p className="muted">클린룸 개방·장비 반입·웨이퍼 생산·판매 가능 출하는 서로 다른 단계입니다. 관련 공급 요인은 정성적 해석이며 팹별 기여량 확정치가 아닙니다.</p></div>
+ <div className="panel"><h3>신규 팹 일정</h3><Table headers={['연도','기업','팹','제품','예상 단계']} rows={[[2026,'삼성전자','P4','DRAM·HBM','증설'],[2026,'SK하이닉스','M15X','DRAM·HBM','증설'],[2027,'삼성전자','P5','DRAM·NAND','장비 반입 전망'],[2027,'SK하이닉스','Y1','DRAM','2월 첫 클린룸 목표'],[2027,'Micron','ID1·퉁뤄','DRAM','초기 생산 전망'],[2028,'삼성전자','P5','DRAM·NAND','순차 가동 전망'],[2028,'SK하이닉스','M17','NAND','12월 첫 클린룸 목표'],[2028,'Micron','싱가포르','NAND','신규 생산 전망'],[2029,'SK하이닉스','Y2','DRAM·HBM','6월 첫 클린룸 목표'],[2033,'SK하이닉스','Y1~Y4','메모리','4개 팹 건설 완료 목표']]}/><p className="muted">클린룸 개방·장비 반입·웨이퍼 생산·판매 가능 출하는 서로 다른 단계입니다. 관련 공급 요인은 정성적 해석이며 팹별 기여량 확정치가 아닙니다.</p><Notice>TrendForce 12월 2일 추정: 2026년 3분기 주요 5개 NAND 공급업체 합산 매출은 전분기 대비 +25.2%였습니다. SK하이닉스 그룹(솔리다임 포함) 매출은 +24.1%였지만 비트 출하는 소폭 줄었습니다. 매출 증가를 생산량 증가로 해석하지 않습니다.</Notice><Sources items={['TrendForce · 2026년 3분기 NAND 업체 매출']}/></div>
  <div className="panel"><h3>출처 및 데이터 한계</h3><div className="source-list">{[['iM증권 2026.11.04 Stress Test 표 13','https://file.alphasquare.co.kr/media/pdfs/market-report/%EB%B0%98%EB%8F%84%EC%B2%B4STRESS20261104iM%EC%A6%9D%EA%B6%8C.pdf'],['미래에셋 2026.4.13 DRAM·NAND 공급 전망 표 3·5','https://securities.miraeasset.com/bbs/download/2143836.pdf?attachmentId=2143836'],['미래에셋 2026.10.6 DRAM 전망','https://securities.miraeasset.com/bbs/download/2147584.pdf?attachmentId=2147584'],['미래에셋 과거 DRAM 전망','https://securities.miraeasset.com/bbs/download/2140784.pdf?attachmentId=2140784'],['Omdia NAND 전망 · 조선비즈 2026.8.30','https://biz.chosun.com/en/en-it/2026/08/30/GREE5FUOSZARPAMJYEDVY2DXJU/'],['HBM 투입능력 · 06.ai','https://06.ai/packs/ai-memory-balance/'],['SK하이닉스 공식 팹 투자 발표','https://news.skhynix.com/en/fab-facility-investment-2026/'],['TrendForce 팹 일정 2026.10.6','https://www.trendforce.com/news/2026/10/06/news-micron-sees-tighter-memory-supply-through-fy28-when-will-the-big-threes-new-capacity-arrive/']].map(([name,url])=><a key={url} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div><p className="muted">HBM은 기업별 bit 출하량 추정치를 사용하며 생산량과 구분합니다. HBM은 DRAM의 부분집합으로 합산 금지.</p></div>
  <GlobalFabRanking/>
  </>}
