@@ -921,6 +921,22 @@ const capacityByProduct={
  },
 } satisfies Record<'dram'|'nand',Record<string,readonly CapaLine[]>>;
 
+function CapaCompactTable({mode,headers,rows}:{mode:'companies'|'fabs';headers:string[];rows:(string|number)[][]}){
+ const shares=mode==='companies'?[40,20,20,20]:[13,28,39,20];
+ const isNumeric=(i:number)=>mode==='companies'?i>0:i===0||i===3;
+ const cell=(i:number)=>({
+  padding:'6px 3px',fontSize:'0.81rem',lineHeight:1.3,
+  textAlign:isNumeric(i)?'right' as const:'left' as const,
+  whiteSpace:isNumeric(i)?'nowrap' as const:'normal' as const,
+  overflowWrap:'anywhere' as const,fontVariantNumeric:'tabular-nums',
+ });
+ return <table data-capa-compact={mode} style={{width:'100%',minWidth:0,tableLayout:'fixed',borderCollapse:'collapse'}}>
+  <colgroup>{shares.map((share,i)=><col key={i} style={{width:share+'%'}}/>)}</colgroup>
+  <thead><tr>{headers.map((h,i)=><th key={h} scope="col" style={cell(i)}>{h}</th>)}</tr></thead>
+  <tbody>{rows.map((row,i)=><tr key={i}>{row.map((value,j)=><td key={j} style={{...cell(j),fontWeight:mode==='companies'&&j===3&&value!=='—'?700:undefined}}>{value}</td>)}</tr>)}</tbody>
+ </table>;
+}
+
 function MemoryCapacityComparison(){
  const [product,setProduct]=useState<'dram'|'nand'>('dram');
  const [expanded,setExpanded]=useState(false);
@@ -933,20 +949,19 @@ function MemoryCapacityComparison(){
  const fabRows=entries(product).flatMap(([company,lines])=>lines.map(([name,value])=>({company,name,value}))).sort((a,b)=>b.value-a.value);
  return <section className="panel" aria-label="메모리 웨이퍼 투입능력 비교">
   <h3>기업별 DRAM·NAND CAPA</h3>
-  <p className="muted">2026년 4분기 전망 · 월 웨이퍼 천 장(K). 실제 생산량, 비트 출하량, 미래 설계 최대치는 아닙니다.</p>
-  <Table headers={['기업','DRAM','NAND','합계']} rows={companyRows.map(({name,d,n,total})=>[name,d??'—',n??'—',total?.toLocaleString('ko-KR')??'—'])}/>
-  <p className="muted">두 수치가 모두 있는 기업만 합계를 계산합니다. ‘—’는 자료 미확보이며 0이 아닙니다. NAND는 SK하이닉스에 Solidigm을 포함하고 Kioxia·Sandisk 공동 팹은 한 번만 계산했습니다. HBM은 별도로 더하지 않았습니다.</p>
+  <p className="muted">2026년 4분기 전망 · 월 웨이퍼 천 장(K)</p>
+  <CapaCompactTable mode="companies" headers={['기업','DRAM','NAND','합계']} rows={companyRows.map(({name,d,n,total})=>[name,d??'—',n??'—',total?.toLocaleString('ko-KR')??'—'])}/>
+  <details className="muted"><summary>집계 기준</summary><p>실제 생산량이나 설계 최대치가 아닙니다. 두 수치가 모두 있는 기업만 합계를 계산합니다. ‘—’는 자료 미확보이며 0이 아닙니다. NAND는 SK하이닉스에 Solidigm을 포함하고 Kioxia·Sandisk 공동 팹은 한 번만 계산했습니다. HBM은 별도로 더하지 않았습니다.</p></details>
   <h3>메모리 팹·라인별 CAPA 순위</h3>
   <div role="group" aria-label="팹 순위 제품" style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:12}}>
    {(['dram','nand'] as const).map(p=><button type="button" className="top-sheet-link" key={p} aria-pressed={product===p} style={product===p?{borderColor:'#5ee5db',color:'#84eee3',fontWeight:700}:undefined} onClick={()=>{setProduct(p);setExpanded(false);}}>{p.toUpperCase()}</button>)}
   </div>
-  <div aria-live="polite"><Table headers={['순위','기업','팹·라인','천 장/월']} rows={fabRows.slice(0,expanded?fabRows.length:10).map(({company,name,value},i)=>[i+1,company,name,value])}/></div>
+  <div aria-live="polite"><CapaCompactTable mode="fabs" headers={['순위','기업','팹·라인','CAPA']} rows={fabRows.slice(0,expanded?fabRows.length:10).map(({company,name,value},i)=>[i+1,company,name,value])}/></div>
   {fabRows.length>10&&<button type="button" className="top-sheet-link" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'상위 10개만':'전체 '+fabRows.length+'개 보기'}</button>}
   <p className="muted">출처가 세부 라인을 공개한 표본의 순위입니다. 캠퍼스 지도는 다른 조사기관의 연말 추정이어서 일부 수치가 다릅니다.</p>
   <p><a href={capaReport+'#page=6'} target="_blank" rel="noreferrer">하나증권 2026.11 · DRAM 도표 5</a> · <a href={capaReport+'#page=8'} target="_blank" rel="noreferrer">NAND 도표 8</a></p>
  </section>;
 }
-
 
 function Supply(){return <>
  <Title eyebrow="07 / MEMORY SUPPLY" title="메모리 공급" desc="기업별 생산·출하 지표와 팹 증설을 비교합니다. 지표별 단위 및 전망 기준을 구분합니다."/>
