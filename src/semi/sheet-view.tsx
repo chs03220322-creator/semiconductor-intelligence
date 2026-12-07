@@ -1,6 +1,6 @@
 import {useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {Minus,Plus} from 'lucide-react';
-import {nextSemiZoom,semiZoomMin,semiZoomMax,type SemiZoomAction} from './sheet-zoom';
+import {bindSemiPinch,nextSemiZoom,semiZoomMin,semiZoomMax,type SemiZoomAction} from './sheet-zoom';
 import './sheet.css';
 
 const newsDeskOrigin='https://hoon-daily-desk.moltenkingfisher5.chatgpt.site';
@@ -10,6 +10,7 @@ export function SheetView({sheet,children,embedded=false}:{sheet:SharedSheet;chi
  const host=useRef<HTMLDivElement>(null), viewport=useRef<HTMLDivElement>(null);
  const [baseWidth,setBaseWidth]=useState(0), [zoom,setZoom]=useState(semiZoomMin);
  const nextScroll=useRef<number|null>(null);
+ const zoomRef=useRef(semiZoomMin);
  useLayoutEffect(()=>{
   const frame=viewport.current;if(!frame)return;
   const measure=()=>setBaseWidth(frame.clientWidth);
@@ -39,6 +40,15 @@ export function SheetView({sheet,children,embedded=false}:{sheet:SharedSheet;chi
   send();
   return()=>{ro.disconnect();window.removeEventListener('message',ping);};
  },[embedded,sheet]);
+ useLayoutEffect(()=>{
+  const node=viewport.current;if(!node)return;
+  return bindSemiPinch(node,()=>zoomRef.current,(next,left)=>{
+   if(next===zoomRef.current&&nextScroll.current===null){node.scrollLeft=left;return;}
+   zoomRef.current=next;
+   nextScroll.current=left;
+   setZoom(next);
+  });
+ },[]);
  function changeZoom(action:SemiZoomAction){
   const next=nextSemiZoom(zoom,action);
   if(next===zoom)return;
@@ -47,6 +57,7 @@ export function SheetView({sheet,children,embedded=false}:{sheet:SharedSheet;chi
    const middle=clientWidth/2;
    nextScroll.current=action==='reset'?0:Math.max(0,(scrollLeft+middle)*next/zoom-middle);
   }
+  zoomRef.current=next;
   setZoom(next);
  }
  return <div ref={host} className={'semi-zoom-workspace'+(embedded?' semi-embed':'')} data-semi-sheet={sheet}>

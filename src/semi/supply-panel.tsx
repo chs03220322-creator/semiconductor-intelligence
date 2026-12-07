@@ -12,6 +12,7 @@ export function SupplyPanel({title,unit,years,series,description,comparable=true
  title:string;unit:string;years:string[];series:SupplySeries[];description:string;comparable?:boolean;
 }){
  const [selected,setSelected]=useState<{period:number;company:number|null}>(()=>({period:years.length-1,company:null}));
+ const [companyFocus,setCompanyFocus]=useState<number|null>(null);
  const index=Math.max(0,Math.min(selected.period,years.length-1));
  const w=700,h=220,l=62,r=24,t=16,b=35;
  const max=Math.max(1,...series.flatMap(item=>item.values.filter(valid)));
@@ -64,10 +65,10 @@ export function SupplyPanel({title,unit,years,series,description,comparable=true
      return <g key={i}><line x1={l} x2={w-r} y1={y(v)} y2={y(v)} stroke="currentColor" opacity=".13"/><text x={l-8} y={y(v)+4} textAnchor="end" fontSize="12" fill="currentColor">{Number(v.toFixed(1))}</text></g>;
     })}
     {years.length>0&&<line x1={x(index)} x2={x(index)} y1={t} y2={h-b} stroke="currentColor" strokeDasharray="3 4" opacity=".5"/>}
-    {series.map((item,j)=><g key={item.name}>
+    {series.map((item,j)=><g key={item.name} data-company-series={item.name} data-emphasized={companyFocus===j} opacity={companyFocus!==null&&companyFocus!==j ? 0.24 : 1}>
      {item.values.slice(1,years.length).map((v,i)=>{
       const prev=item.values[i];
-      return valid(v)&&valid(prev)?<line key={i} x1={x(i)} y1={y(prev)} x2={x(i+1)} y2={y(v)} stroke={colors[j%colors.length]} strokeWidth="3" strokeDasharray={years[i+1]?.includes('E')?'6 4':undefined}/>:null;
+      return valid(v)&&valid(prev)?<line key={i} x1={x(i)} y1={y(prev)} x2={x(i+1)} y2={y(v)} stroke={colors[j%colors.length]} strokeWidth={companyFocus===j?5:3} strokeDasharray={years[i+1]?.includes('E')?'6 4':undefined}/>:null;
      })}
      {item.values.slice(0,years.length).map((v,i)=>valid(v)?<circle key={i} data-supply-point={item.name} data-supply-company={j} data-supply-index={i} data-period={years[i]} cx={x(i)} cy={y(v)} r={index===i?(selected.company===j?7:5):3} fill={colors[j%colors.length]}/>:null)}
     </g>)}
@@ -77,8 +78,8 @@ export function SupplyPanel({title,unit,years,series,description,comparable=true
     color={colors[selected.company%colors.length]} text={active.name+'('+(change?.rate??'비교값 없음')+')'}/>}
   </div>
   {active&&<p role="status" className="semi-supply-basis">{years[index]} · {active.name} · {change?change.basis+' '+change.rate:'비교값 없음'}</p>}
-  <div className="line-labels" aria-label="기업 선택">{series.map((item,j)=><button type="button" key={item.name} aria-pressed={selected.company===j}
-   className={selected.company===j?'chosen':''} onClick={()=>setSelected({period:index,company:j})}><span style={{color:colors[j%colors.length]}} aria-hidden="true">● </span>{item.name}</button>)}</div>
+  <div className="line-labels" aria-label="기업 선택">{series.map((item,j)=><button type="button" key={item.name} aria-pressed={companyFocus===j}
+   className={companyFocus===j?'chosen':''} onClick={()=>{setCompanyFocus(companyFocus===j?null:j);togglePoint({period:index,company:j});}}><span style={{color:colors[j%colors.length]}} aria-hidden="true">● </span>{item.name}</button>)}</div>
   <div className="line-labels" aria-label="기간 선택">{years.map((year,i)=><button type="button" key={year} className={i===index?'chosen':''} aria-pressed={i===index} onClick={()=>setPeriod(i)}>{year}</button>)}</div>
  </section>;
 }
