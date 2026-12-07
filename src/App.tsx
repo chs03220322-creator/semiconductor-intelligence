@@ -894,10 +894,60 @@ function GlobalFabRanking(){
  const scrollId='global-fab-ranking-scroll';
  const rankingScroll=useRef<HTMLDivElement>(null);
  const move=(value:number)=>{const el=rankingScroll.current;if(el){el.scrollTop=(el.scrollHeight-el.clientHeight)*value/100;setPosition(value);}};
- return <section className="panel"><h3>글로벌 반도체 팹 생산능력 TOP 20 · 공개 추정 표본</h3><p className="muted">월 300mm 웨이퍼 천 장. 최종 설계·증설 CAPA 우선, 미확보 시 공개 전망 또는 가동 규모 참고. 전 세계 확정 순위 아님. 괄호는 완공일이 아닌 확인된 클린룸·양산 일정일 수 있습니다.</p>
+ return <section className="panel"><h3>글로벌 팹 설계·증설 CAPA TOP 20 · 참고 표본</h3><p className="muted">월 300mm 웨이퍼 천 장. 최종 설계·증설 CAPA 우선, 미확보 시 공개 전망 또는 가동 규모 참고. 전 세계 확정 순위 아님. 괄호는 완공일이 아닌 확인된 클린룸·양산 일정일 수 있습니다.</p>
  <div style={{display:'flex',gap:12,alignItems:'stretch'}}><div id={scrollId} ref={rankingScroll} tabIndex={0} aria-label="전체 20개 팹 순위 스크롤" onScroll={e=>{const el=e.currentTarget;setPosition(el.scrollHeight>el.clientHeight?Math.round(100*el.scrollTop/(el.scrollHeight-el.clientHeight)):0);}} style={{flex:1,minWidth:0,maxHeight:520,overflowY:'auto',paddingRight:6,touchAction:'pan-y'}}>{sorted.map((row,i)=><div key={row[0]+row[1]} style={{marginBottom:12}}><div style={{display:'flex',justifyContent:'space-between',gap:8,fontSize:12}}><b>{i+1}. {row[0]} {row[1]}</b><b>{row[2]}K</b></div><div style={{height:12,background:'#263542',borderRadius:4}}><div style={{width:row[2]/sorted[0][2]*100+'%',height:'100%',borderRadius:4,background:row[0]==='삼성전자'?'#618cf3':row[0]==='SK하이닉스'?'#ef735c':'#8795a5'}}/></div><small className="muted">{row[3]}</small></div>)}</div><div style={{display:'flex',flexDirection:'column',alignItems:'center',width:34}}><small>1위</small><input type="range" aria-label="순위 세로 이동" min={0} max={100} step={1} value={position} onChange={e=>move(Number(e.target.value))} style={{writingMode:'vertical-lr',direction:'ltr',height:460,maxHeight:'100%',minHeight:270,width:30,accentColor:'#68c5d4'}}/><small>{sorted.length}위</small></div></div>
  <p className="muted">총 {sorted.length}개 팹 · 그래프를 직접 위아래로 스크롤하거나 세로 슬라이더로 이동. Y2·M17 등 최종 CAPA 미확인 또는 제품 계획 변경 항목은 제외. P5·Y1 등 증권사별 추정 차이가 큽니다.</p><p><a href="https://rdata.kbsec.com/pdf_data/20261029130841570K.pdf" target="_blank" rel="noreferrer">KB증권 2026.10</a> · <a href="https://kind.krx.co.kr/external/dst/irReference/18101/%EB%8D%95%EC%8B%A0EPC%20IR%EC%9E%90%EB%A3%8C.pdf" target="_blank" rel="noreferrer">LS증권 인용 IR</a> · <a href="https://www.csis.org/analysis/beyond-memory-cycle-ai-hbm-and-new-semiconductor-shortage" target="_blank" rel="noreferrer">CSIS</a> · <a href="https://fsm.global/sg/article/rcms400720/asian-semiconductors-cxmts-technical-breakthrough-will-it-reshape-the-" target="_blank" rel="noreferrer">iFAST</a> · <a href="https://www.blackridgeresearch.com/blog/biggest-largest-list-of-semiconductor-fabs-fabrication-plants-projects-in-the-world" target="_blank" rel="noreferrer">Blackridge</a></p></section>
 }
+// Same report and period for both products. Numbers are thousands of wafers per month.
+type CapaLine=readonly [name:string,value:number];
+const capaReport='https://file.hanaw.com/download/research/FileServer/WEB/industry/industry/2026/11/11/Semi_Indepth_261112_F.pdf';
+const capacityByProduct={
+ dram:{
+  '삼성전자':[['Fab 15',200],['Line 17 (S3)',85],['평택 P1',120],['평택 P2',140],['평택 P3',120],['평택 P4',65]],
+  'SK하이닉스':[['이천 M14',160],['이천 M16',210],['청주 M15X',40],['우시 C2',190]],
+  'Micron':[['Dominion Fab 2',20],['Fab 11',260],['Fab 15',105]],
+  'CXMT':[['Phase 1',100],['Phase 2',100],['베이징 Fab 1',30],['베이징 Fab 2',70]],
+  'Nanya':[['Fab 3A Phase 1',65]],
+  'Powerchip':[['PC DRAM',10],['파운드리 DRAM',35]],
+  'Winbond':[['Fab 6',8],['KH',19]],
+  'JHICC':[['푸젠 Fab',35]],
+ },
+ nand:{
+  '삼성전자':[['시안 1',60],['시안 2',60],['평택 P1',90],['평택 P2',60],['평택 P3',20],['평택 P4',20]],
+  'SK하이닉스':[['청주 M11',18],['청주 M12',30],['이천 M14',22],['청주 M15',65],['Solidigm 다롄',95]],
+  'Kioxia·Sandisk':[['욧카이치 Fab 2',80],['욧카이치 Fab 3',60],['욧카이치 Fab 4',80],['욧카이치 Fab 5',60],['욧카이치 Fab 6',65],['욧카이치 Fab 7',3],['이와테 K1',60],['이와테 K2',10]],
+  'Micron':[['Manassas',27],['Fab 10',43],['Fab 7 (JV-Tech)',20],['Fab 10 (Alpha)',40]],
+  'YMTC':[['우한 1',100],['우한 2A',60],['우한 2B',40]],
+ },
+} satisfies Record<'dram'|'nand',Record<string,readonly CapaLine[]>>;
+
+function MemoryCapacityComparison(){
+ const [product,setProduct]=useState<'dram'|'nand'>('dram');
+ const [expanded,setExpanded]=useState(false);
+ const entries=(key:'dram'|'nand')=>Object.entries(capacityByProduct[key]) as [string,readonly CapaLine[]][];
+ const productTotals=(key:'dram'|'nand')=>new Map(entries(key).map(([company,lines])=>[company,lines.reduce((total,[,value])=>total+value,0)]));
+ const dram=productTotals('dram'),nand=productTotals('nand');
+ const companyRows=[...new Set([...dram.keys(),...nand.keys()])].map(name=>{
+  const d=dram.get(name),n=nand.get(name);return {name,d,n,total:d!==undefined&&n!==undefined?d+n:undefined};
+ }).sort((a,b)=>(b.total??-1)-(a.total??-1)||Math.max(b.d??0,b.n??0)-Math.max(a.d??0,a.n??0));
+ const fabRows=entries(product).flatMap(([company,lines])=>lines.map(([name,value])=>({company,name,value}))).sort((a,b)=>b.value-a.value);
+ return <section className="panel" aria-label="메모리 웨이퍼 투입능력 비교">
+  <h3>기업별 DRAM·NAND CAPA</h3>
+  <p className="muted">2026년 4분기 전망 · 월 웨이퍼 천 장(K). 실제 생산량, 비트 출하량, 미래 설계 최대치는 아닙니다.</p>
+  <Table headers={['기업','DRAM','NAND','합계']} rows={companyRows.map(({name,d,n,total})=>[name,d??'—',n??'—',total?.toLocaleString('ko-KR')??'—'])}/>
+  <p className="muted">두 수치가 모두 있는 기업만 합계를 계산합니다. ‘—’는 자료 미확보이며 0이 아닙니다. NAND는 SK하이닉스에 Solidigm을 포함하고 Kioxia·Sandisk 공동 팹은 한 번만 계산했습니다. HBM은 별도로 더하지 않았습니다.</p>
+  <h3>메모리 팹·라인별 CAPA 순위</h3>
+  <div role="group" aria-label="팹 순위 제품" style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:12}}>
+   {(['dram','nand'] as const).map(p=><button type="button" className="top-sheet-link" key={p} aria-pressed={product===p} style={product===p?{borderColor:'#5ee5db',color:'#84eee3',fontWeight:700}:undefined} onClick={()=>{setProduct(p);setExpanded(false);}}>{p.toUpperCase()}</button>)}
+  </div>
+  <div aria-live="polite"><Table headers={['순위','기업','팹·라인','천 장/월']} rows={fabRows.slice(0,expanded?fabRows.length:10).map(({company,name,value},i)=>[i+1,company,name,value])}/></div>
+  {fabRows.length>10&&<button type="button" className="top-sheet-link" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'상위 10개만':'전체 '+fabRows.length+'개 보기'}</button>}
+  <p className="muted">출처가 세부 라인을 공개한 표본의 순위입니다. 캠퍼스 지도는 다른 조사기관의 연말 추정이어서 일부 수치가 다릅니다.</p>
+  <p><a href={capaReport+'#page=6'} target="_blank" rel="noreferrer">하나증권 2026.11 · DRAM 도표 5</a> · <a href={capaReport+'#page=8'} target="_blank" rel="noreferrer">NAND 도표 8</a></p>
+ </section>;
+}
+
+
 function Supply(){return <>
  <Title eyebrow="07 / MEMORY SUPPLY" title="메모리 공급" desc="기업별 생산·출하 지표와 팹 증설을 비교합니다. 지표별 단위 및 전망 기준을 구분합니다."/>
  <SupplyPanel title="DRAM bit 생산량" unit="십억 Gb" years={['2020','2021','2022','2023','2024','2025','2026E','2027E','2028E']} series={supplyDram} description="미래에셋 2026.4.13 표 3 및 2026.10.6 표 6 · 2026년 이후 전망"/>
@@ -905,6 +955,7 @@ function Supply(){return <>
  <SupplyPanel title="HBM bit 출하량" unit="십억 Gb" years={['2023','2024','2025','2026E','2027E','2028E']} series={supplyHbm} description="iM증권 Stress Test 2026.11.04 표 13 · 과거 추정 및 2026년 이후 전망 · 출하량 기준"/>
  <p className="muted">HBM은 DRAM의 부분집합으로 중복 합산하지 않습니다. HBM 출하량과 DRAM 생산량은 별도 지표입니다.</p>
 
+ <MemoryCapacityComparison/>
  <FabCampusMaps/>
  <div className="panel"><h3>신규 팹 일정</h3><Table headers={['연도','기업','팹','제품','예상 단계']} rows={[[2026,'삼성전자','P4','DRAM·HBM','증설'],[2026,'SK하이닉스','M15X','DRAM·HBM','증설'],[2027,'삼성전자','P5','DRAM·NAND','장비 반입 전망'],[2027,'SK하이닉스','Y1','DRAM','2월 첫 클린룸 목표'],[2027,'Micron','ID1·퉁뤄','DRAM','초기 생산 전망'],[2028,'삼성전자','P5','DRAM·NAND','순차 가동 전망'],[2028,'SK하이닉스','M17','NAND','12월 첫 클린룸 목표'],[2028,'Micron','싱가포르','NAND','신규 생산 전망'],[2029,'SK하이닉스','Y2','DRAM·HBM','6월 첫 클린룸 목표'],[2033,'SK하이닉스','Y1~Y4','메모리','4개 팹 건설 완료 목표']]}/><p className="muted">클린룸 개방·장비 반입·웨이퍼 생산·판매 가능 출하는 서로 다른 단계입니다. 관련 공급 요인은 정성적 해석이며 팹별 기여량 확정치가 아닙니다.</p><Notice>TrendForce 12월 2일 추정: 2026년 3분기 주요 5개 NAND 공급업체 합산 매출은 전분기 대비 +25.2%였습니다. SK하이닉스 그룹(솔리다임 포함) 매출은 +24.1%였지만 비트 출하는 소폭 줄었습니다. 매출 증가를 생산량 증가로 해석하지 않습니다.</Notice><Sources items={['TrendForce · 2026년 3분기 NAND 업체 매출']}/></div>
  <div className="panel"><h3>출처 및 데이터 한계</h3><div className="source-list">{[['iM증권 2026.11.04 Stress Test 표 13','https://file.alphasquare.co.kr/media/pdfs/market-report/%EB%B0%98%EB%8F%84%EC%B2%B4STRESS20261104iM%EC%A6%9D%EA%B6%8C.pdf'],['미래에셋 2026.4.13 DRAM·NAND 공급 전망 표 3·5','https://securities.miraeasset.com/bbs/download/2143836.pdf?attachmentId=2143836'],['미래에셋 2026.10.6 DRAM 전망','https://securities.miraeasset.com/bbs/download/2147584.pdf?attachmentId=2147584'],['미래에셋 과거 DRAM 전망','https://securities.miraeasset.com/bbs/download/2140784.pdf?attachmentId=2140784'],['Omdia NAND 전망 · 조선비즈 2026.8.30','https://biz.chosun.com/en/en-it/2026/08/30/GREE5FUOSZARPAMJYEDVY2DXJU/'],['HBM 투입능력 · 06.ai','https://06.ai/packs/ai-memory-balance/'],['SK하이닉스 공식 팹 투자 발표','https://news.skhynix.com/en/fab-facility-investment-2026/'],['TrendForce 팹 일정 2026.10.6','https://www.trendforce.com/news/2026/10/06/news-micron-sees-tighter-memory-supply-through-fy28-when-will-the-big-threes-new-capacity-arrive/']].map(([name,url])=><a key={url} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div><p className="muted">HBM은 기업별 bit 출하량 추정치를 사용하며 생산량과 구분합니다. HBM은 DRAM의 부분집합으로 합산 금지.</p></div>
