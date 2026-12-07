@@ -40,6 +40,7 @@ const menu:{id:Section;no:string;label:string;sub:string;icon:any}[]=[
 ];
 
 const sources=[
+  {name:'WSTS · 2026년 가을 전망 원표',date:'2026-12-01',url:'https://www.wsts.org/esraCMS/extension/media/f/WST/7884/WSTS-Autumn-FC-Release-2026-12-01-draft.pdf#page=2',desc:'2025년 수정 실적 및 2026~2027년 전체·메모리 매출 전망'},
   {name:'산업부 · 2026년 11월 수출입 동향',date:'2026-12-01',url:'https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172476/view',desc:'11월 DDR5 16Gb·DDR4 8Gb·NAND 128Gb 고정거래가격과 반도체 수출액'},
   {name:'SIA · 2026년 10월 글로벌 반도체 매출',date:'2026-12-04',url:'https://www.semiconductors.org/global-semiconductor-sales-increase-5-9-month-to-month-in-october/',desc:'10월 3개월 이동평균 1,827억 달러'},
   {name:'WSTS · 2026년 가을 반도체 시장 전망',date:'2026-12-01',url:'https://www.wsts.org/76/Global-Semiconductor-Market-More-Than-Doubles-to-18T-in-2026-Projected-to-Reach-26T-in-2027',desc:'2026~2027 글로벌 매출 전망; SIA 실적·Gartner 전망과 별도'},
@@ -104,18 +105,18 @@ const sources=[
   {name:'TrendForce · DRAMeXchange Membership Plans',date:'상시 안내',url:'https://www.trendforce.com/membership/DRAMeXchange',desc:'DRAM/NAND 최근 5년 일별 spot·월별 contract Excel 데이터 제공 안내'}
 ];
 
+// WSTS Autumn 2026 p. 2, converted from USD millions to USD billions.
+const wstsAnnual=[
+  {year:'2025',total:795.640,memory:230.042},
+  {year:'2026E',total:1803.240,memory:1023.261},
+  {year:'2027E',total:2598.558,memory:1534.825},
+];
+
 const market=[
   {year:'2020',value:440.4},{year:'2021',value:555.9},{year:'2022',value:574.1},
-  {year:'2023',value:526.8},{year:'2024',value:630.5},{year:'2025',value:791.7}
+  {year:'2023',value:526.8},{year:'2024',value:630.5},{year:'2025',value:wstsAnnual[0].total}
 ];
-const marketForecast=[
-  {year:'2025',value:809.0,status:'Estimate'},{year:'2026',value:1555.2,status:'Forecast'},
-  {year:'2027',value:1939.9,status:'Forecast'}
-];
-const memoryForecast=[
-  {year:'2025',value:220.1,status:'Estimate'},{year:'2026',value:837.3,status:'Forecast'},
-  {year:'2027',value:1075.5,status:'Forecast'}
-];
+
 const samsungAnnual=[
  {year:'2016',revenue:201.867,op:29.241},{year:'2017',revenue:239.575,op:53.645},{year:'2018',revenue:243.771,op:58.887},{year:'2019',revenue:230.401,op:27.769},{year:'2020',revenue:236.807,op:35.994},{year:'2021',revenue:279.605,op:51.634},{year:'2022',revenue:302.231,op:43.377},{year:'2023',revenue:258.935,op:6.567},{year:'2024',revenue:300.871,op:32.726},{year:'2025',revenue:333.606,op:43.601}
 ];
@@ -331,7 +332,7 @@ function LineChart({data,keyName,label,height=220,comparisonData}:{data:any[];ke
   {!isScore&&<small>{visibleLabel} · {fmt(min)}–{fmt(max)}</small>}
  </div>
 }
-function MultiLineChart({series,label,height=220,zeroBaseline=true,normalizeToFirst=false,waferDemand=false,showPointLabel=false,priceRate=false}:{series:{name:string;unit:string;data:{year:string;value:number}[]}[];label:string;height?:number;zeroBaseline?:boolean;normalizeToFirst?:boolean;waferDemand?:boolean;showPointLabel?:boolean;priceRate?:boolean}){
+function MultiLineChart({series,label,height=220,zeroBaseline=true,normalizeToFirst=false,waferDemand=false,showPointLabel=false,priceRate=false}:{series:{name:string;unit:string;forecastFrom?:string;data:{year:string;value:number}[]}[];label:string;height?:number;zeroBaseline?:boolean;normalizeToFirst?:boolean;waferDemand?:boolean;showPointLabel?:boolean;priceRate?:boolean}){
  const [selected,setSelected]=useState<{series:number;period:string}|null>(null);
  const [activeSeriesIndex,setActiveSeriesIndex]=useState(0);
  const [focusSeries,setFocusSeries]=useState<number|null>(null);
@@ -415,7 +416,7 @@ function MultiLineChart({series,label,height=220,zeroBaseline=true,normalizeToFi
    <div className="line-y-axis"><span>{axis(max)}</span><span>{axis((max+min)/2)}</span><span>{axis(min)}</span></div>
    <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={priceRate?'월별 가격 증감률 · '+(series.length===2?'DRAM':'NAND'):label}>
     {priceRate&&min<=0&&max>=0&&<line x1="8" x2="92" y1={y(0)} y2={y(0)} stroke="#aec1d9" opacity=".55" strokeDasharray="4 4" vectorEffect="non-scaling-stroke"/>}
-    {aligned.map((item,si)=>{let drawing=false;const path=periods.map((period,i)=>{const value=item.plotByPeriod.get(period);if(value===undefined||!Number.isFinite(value)){drawing=false;return null;}const command=(drawing?'L':'M')+x(i)+','+y(value);drawing=true;return command;}).filter(Boolean).join(' ');return <g key={item.name} opacity={focusSeries!==null&&focusSeries!==si?0.18:1} style={{pointerEvents:focusSeries!==null&&focusSeries!==si?'none':'auto'}}><path d={path} fill="none" stroke={colors[si%colors.length]} strokeWidth="2.4" vectorEffect="non-scaling-stroke"/>{periods.map((period,pi)=>{const value=item.plotByPeriod.get(period);if(value===undefined||!Number.isFinite(value))return null;const active=selected?.series===si&&selected.period===period;return <g key={period} data-point-period={period} data-point-series={si} onClick={()=>selectPoint(si,period)} style={{cursor:'pointer'}}><circle cx={x(pi)} cy={y(value)} r="5" fill="transparent" pointerEvents="all"/><circle cx={x(pi)} cy={y(value)} r={active?2.8:1.8} fill={colors[si%colors.length]} stroke={active?'#fff0c7':'#101a23'} strokeWidth=".7" vectorEffect="non-scaling-stroke" pointerEvents="none"/></g>})}</g>})}
+    {aligned.map((item,si)=>{const forecastIndex=item.forecastFrom?periods.indexOf(item.forecastFrom):-1;const trace=(from:number,until:number)=>{let drawing=false;return periods.slice(from,until).map((period,local)=>{const value=item.plotByPeriod.get(period);if(value===undefined||!Number.isFinite(value)){drawing=false;return null;}const command=(drawing?'L':'M')+x(from+local)+','+y(value);drawing=true;return command;}).filter(Boolean).join(' ');};const path=trace(0,forecastIndex<0?periods.length:forecastIndex);const dashed=forecastIndex<0?'':trace(Math.max(0,forecastIndex-1),periods.length);return <g key={item.name} opacity={focusSeries!==null&&focusSeries!==si?0.18:1} style={{pointerEvents:focusSeries!==null&&focusSeries!==si?'none':'auto'}}><path d={path} fill="none" stroke={colors[si%colors.length]} strokeWidth="2.4" vectorEffect="non-scaling-stroke"/>{dashed&&<path d={dashed} fill="none" stroke={colors[si%colors.length]} strokeWidth="2.4" strokeDasharray="5 4" vectorEffect="non-scaling-stroke"/>}{periods.map((period,pi)=>{const value=item.plotByPeriod.get(period);if(value===undefined||!Number.isFinite(value))return null;const active=selected?.series===si&&selected.period===period;return <g key={period} data-point-period={period} data-point-series={si} onClick={()=>selectPoint(si,period)} style={{cursor:'pointer'}}><circle cx={x(pi)} cy={y(value)} r="5" fill="transparent" pointerEvents="all"/><circle cx={x(pi)} cy={y(value)} r={active?2.8:1.8} fill={colors[si%colors.length]} stroke={active?'#fff0c7':'#101a23'} strokeWidth=".7" vectorEffect="non-scaling-stroke" pointerEvents="none"/></g>})}</g>})}
    </svg>
    {showPointLabel&&selected&&activeSeries&&activeValue!==undefined&&activeIndexValue!==undefined&&selectedPeriodIndex>=0&&
     <div className="semi-market-point-overlay"><ChartPointLabel x={x(selectedPeriodIndex)} y={y(activeIndexValue)} flipAt={28}
@@ -475,7 +476,7 @@ function Overview({period,setPeriod,scoreConfig,onScoreConfigChange}:{period:Per
    <Notice>종합점수 = AI 수요 {demandWeight}% + 나머지 비중을 가격 40%·공급 25%·재고 20%·기업 실적 15%로 자동 배분합니다. 가격 내부는 DRAM {scoreConfig.dramShare}%·NAND {100-scoreConfig.dramShare}%, 가격 모멘텀은 관측구간 평균 {scoreConfig.avgMomentumShare}%·최근 월 {100-scoreConfig.avgMomentumShare}%로 계산합니다. 가격 점수에서 상관성이 높은 DRAM 16Gb 계열은 DDR5와의 중복을 피하기 위해 제외하고 별도 참고지표로만 표시합니다. 공급 점수는 TrendForce 공개 전망의 방향성 점수(DRAM 64, NAND 38)를 제품 비중으로 합산한 정성적 proxy이며 실제 bit 공급량 추정치가 아닙니다. 수요는 AI 서버 출하·Server DRAM bit·Enterprise SSD bit 공개 전망을 동일 가중 평균합니다. 기업 전체 재고는 삼성(3Q26 ₩2.411T vs 2Q26 ₩2.618T), SK하이닉스(₩19.356T vs ₩17.986T), Micron(FY26 Q4 $10.372B vs Q3 $8.567B)의 공시 수치를 사용해 매출 증감률 대비 재고 증감률을 반영합니다. 제품별 재고·고객 재고·재고일수·수율·가동률은 공개 비교 데이터가 부족해 점수에서 제외합니다.</Notice>
   </div>
   <div className="period-bar"><div><b>글로벌 반도체 시장 규모</b><span>장기 사이클 확인용 · SIA 연간 actual</span></div><div style={{display:'grid',gap:4,minWidth:150}}><input aria-label="산업사이클 그래프 표시 기간" type="range" min="3" max="6" step="1" value={Number(period[0])} onChange={e=>setPeriod((e.target.value+'Y') as Period)} style={{width:'100%',accentColor:'var(--accent,#68c5d4)'}}/><div style={{display:'flex',justifyContent:'space-between',fontSize:11,color:'var(--muted,#888)'}}><span>3년</span><b>최근 {period[0]}년</b><span>6년</span></div></div></div>
-  <div className="panel"><LineChart data={data} keyName="value" label="Global semiconductor sales · USD bn" height={190}/><Table headers={['연도','시장 매출','전년 대비']} rows={data.map((x)=>{const i=market.findIndex(m=>m.year===x.year);const previous=i>0?market[i-1]:null;const growth=previous?(x.value/previous.value-1)*100:null;const rateCell=growth===null?'—':<span className={'tone-'+(growth>0?'up':growth<0?'down':'flat')}>{growth>0?'+':''}{growth.toFixed(1)}%</span>;return [x.year,x.value.toFixed(1)+'B',rateCell];})}/><Notice>SIA 12월 4일 발표: 10월 글로벌 반도체 매출은 1,827억 달러(3개월 이동평균), 전월 대비 +5.9%, 전년 동월 대비 +149.9%입니다. 산업부 12월 1일 발표: 11월 한국 반도체 수출액은 629.8억 달러(전년 동월 대비 +264.9%)입니다. 두 지표는 기간과 집계 범위가 달라 직접 비교하지 않습니다.</Notice><Sources items={['SIA · 2025년 연간 글로벌 반도체 매출','SIA · 2026년 10월 글로벌 반도체 매출','산업부 · 2026년 11월 수출입 동향']}/></div>
+  <div className="panel"><LineChart data={data} keyName="value" label="Global semiconductor sales · USD bn" height={190}/><Table headers={['연도','시장 매출','전년 대비']} rows={data.map((x)=>{const i=market.findIndex(m=>m.year===x.year);const previous=i>0?market[i-1]:null;const growth=previous?(x.value/previous.value-1)*100:null;const rateCell=growth===null?'—':<span className={'tone-'+(growth>0?'up':growth<0?'down':'flat')}>{growth>0?'+':''}{growth.toFixed(1)}%</span>;return [x.year,x.value.toFixed(1)+'B',rateCell];})}/><Notice>SIA 12월 4일 발표: 10월 글로벌 반도체 매출은 1,827억 달러(3개월 이동평균), 전월 대비 +5.9%, 전년 동월 대비 +149.9%입니다. 산업부 12월 1일 발표: 11월 한국 반도체 수출액은 629.8억 달러(전년 동월 대비 +264.9%)입니다. 두 지표는 기간과 집계 범위가 달라 직접 비교하지 않습니다.</Notice><Sources items={['SIA · 2025년 연간 글로벌 반도체 매출','SIA · 2026년 10월 글로벌 반도체 매출','산업부 · 2026년 11월 수출입 동향','WSTS · 2026년 가을 전망 원표']}/></div>
   <Insights/>
  </>;
 }
@@ -672,21 +673,19 @@ function Companies(){return <>
 function Cycles(){
  const cycleFx=1338.65; // USD/KRW reference rate, 2026-11-30
  const toKrwTrillion=(value:number)=>value*cycleFx/1000;
- const globalActual=market.map(x=>({year:x.year,value:toKrwTrillion(x.value)}));
- const globalOutlook=marketForecast.map(x=>({year:x.year,value:toKrwTrillion(x.value)}));
- const memoryOutlook=memoryForecast.map(x=>({year:x.year,value:toKrwTrillion(x.value)}));
+ const row=(year:string,value:number)=>({year,value:toKrwTrillion(value)});
+ const globalSales=[...market.map(x=>row(x.year,x.value)),...wstsAnnual.slice(1).map(x=>row(x.year,x.total))];
+ const memorySales=wstsAnnual.map(x=>row(x.year,x.memory));
  return <>
- <Title eyebrow="05 / LONG-TERM HISTORY" title="장기 반도체 사이클" desc="글로벌 반도체 전체 시장과 메모리 시장의 연간 매출을 원화(조 원)로 환산해 하나의 축에서 비교합니다. 실적·추정·전망은 출처별로 구분합니다."/>
+ <Title eyebrow="05 / LONG-TERM HISTORY" title="장기 반도체 사이클" desc="WSTS 기준의 전체 반도체와 메모리 연간 매출을 같은 원화 축에서 비교합니다."/>
  <div className="panel">
-  <div className="panel-head"><div><h3>글로벌 반도체·메모리 시장</h3><p className="muted">원화 조 원 · 2026.11.30 기준 1 USD = 1,338.65원 · 연간 3개 꺾은선 비교</p></div><Pill tone="blue">통합 그래프</Pill></div>
+  <div className="panel-head"><div><h3>글로벌 반도체·메모리 시장</h3><p className="muted">원화 조 원 · 실선: 실적 · 점선(E): 전망</p></div><Pill tone="blue">WSTS 기준</Pill></div>
   <MultiLineChart showPointLabel label="글로벌 반도체 및 메모리 시장 연간 매출 원화 조 원" height={245} series={[
-   {name:'글로벌 반도체 · SIA actual',unit:'조 원',data:globalActual},
-   {name:'글로벌 반도체 · Gartner estimate/forecast',unit:'조 원',data:globalOutlook},
-   {name:'메모리 반도체 · Gartner estimate/forecast',unit:'조 원',data:memoryOutlook}
+   {name:'전체 반도체',unit:'조 원',data:globalSales,forecastFrom:'2026E'},
+   {name:'메모리 반도체',unit:'조 원',data:memorySales,forecastFrom:'2026E'}
   ]}/>
-
-  <Notice>2025년 글로벌 반도체 매출은 SIA 실적 791.7십억 달러와 Gartner 추정 809.0십억 달러가 서로 다른 출처·시점의 수치입니다. 두 값을 하나로 합치지 않고 별도 선·열로 표시합니다. 메모리 시장은 Gartner 추정·전망 계열이며, 전체 반도체 시장과 중복 합산하지 않습니다. 2026~2027년은 전망치로 실제 실적이 아닙니다. 모든 그래프 값은 2026년 11월 30일 기준 환율 1달러=1,338.65원으로 일괄 환산한 조 원이며, 과거 각 연도 당시의 환율을 적용한 원화 실적은 아닙니다.</Notice>
-  <Notice>별도 기관 전망: WSTS 12월 1일 가을 전망은 글로벌 반도체 매출을 2026년 약 1.8조 달러, 2027년 약 2.6조 달러로 봤습니다. 위 Gartner 전망과 합치거나 확정 실적으로 표시하지 않습니다.</Notice><Sources items={['SIA · 2025년 연간 글로벌 반도체 매출','Gartner · 2026년 반도체 시장 공개 전망','WSTS · 2026년 가을 반도체 시장 전망']}/>
+  <Notice>2025년은 WSTS 2026년 12월 수정 실적입니다. 메모리는 이 원표에서 확인한 2025년부터 표시하며 전체 반도체 매출에 포함됩니다. 2026~2027년은 전망입니다. 2026년 11월 30일 기준 1달러=1,338.65원으로 일괄 환산했습니다.</Notice>
+  <Sources items={['SIA · 2025년 연간 글로벌 반도체 매출','WSTS · 2026년 가을 전망 원표']}/>
  </div>
  <div className="panel"><div className="panel-head"><div><h3>반도체 공급 전망</h3><p>회사 내부 생산계획이 아닌 공개 시장조사기관의 산업 전망</p></div><Pill tone="blue">공개 전망</Pill></div>
   <Table headers={['시장','공개 전망','사이클 해석']} rows={[
@@ -854,11 +853,6 @@ const supplyHbm:SupplySeries[]=[
 {name:'SK하이닉스',values:[1.520,7.420,12.340,17.703,23.984,36.025],notes:[]},
 {name:'Micron',values:[0.272,2.231,6.484,7.638,11.303,17.112],notes:[]}
 ];
-const supplyTotal:SupplySeries[]=[
-{name:'삼성전자',values:[1158,1289,1016,1087,1069,1038,1095],notes:[]},
-{name:'SK하이닉스',values:[551,686,586,631,761,824,869],notes:[]},
-{name:'Micron',values:[525,522,412,457,463,488,531],notes:[]}
-];
 const fabCampuses=[
 ['삼성전자','평택 고덕','P1~P4 운영·증설 / P5 건설 / P6 예정지','Samsung Electronics Pyeongtaek Campus South Korea','https://news.samsungsemiconductor.com/kr/'],
 ['SK하이닉스','청주','M11·M12·M15·M15X / M17 계획','SK hynix Cheongju M15 South Korea','https://news.skhynix.com/en/fab-facility-investment-2026/'],
@@ -904,7 +898,6 @@ function GlobalFabRanking(){
 }
 function Supply(){return <>
  <Title eyebrow="07 / MEMORY SUPPLY" title="메모리 공급" desc="기업별 생산·출하 지표와 팹 증설을 비교합니다. 지표별 단위 및 전망 기준을 구분합니다."/>
- <SupplyPanel title="전체 메모리 웨이퍼 투입량" unit="월 천 장" years={['2021','2022','2023','2024','2025','2026E','2027E']} series={supplyTotal} description="TrendForce·KGI 추정 DRAM+NAND 합산 · HBM 중복 제외 · 기존 확보 시계열, 최대 CAPA 및 완성 웨이퍼 생산량과 구분"/>
  <SupplyPanel title="DRAM bit 생산량" unit="십억 Gb" years={['2020','2021','2022','2023','2024','2025','2026E','2027E','2028E']} series={supplyDram} description="미래에셋 2026.4.13 표 3 및 2026.10.6 표 6 · 2026년 이후 전망"/>
  <SupplyPanel title="NAND bit 생산량" unit="원자료 수치 (환산 단위 미검증)" years={['2020','2021','2022','2023','2024','2025','2026E','2027E','2028E']} series={supplyNand} description="미래에셋 2026.4.13 표 5 · 보고서 원수치(8Gb 환산 규모, 표기 단위 확인 필요)"/>
  <SupplyPanel title="HBM bit 출하량" unit="십억 Gb" years={['2023','2024','2025','2026E','2027E','2028E']} series={supplyHbm} description="iM증권 Stress Test 2026.11.04 표 13 · 과거 추정 및 2026년 이후 전망 · 출하량 기준"/>
