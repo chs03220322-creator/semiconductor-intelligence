@@ -25,6 +25,8 @@ export function SupplyPanel({title,unit,years,series,description,comparable=true
  const active=selected.company===null?null:series[selected.company];
  const activeValue=active?.values[index];
  const change=selected.company===null?null:getChange(selected.company,index);
+ const togglePoint=(point:{period:number;company:number})=>setSelected(current=>
+  current.period===point.period&&current.company===point.company?{period:point.period,company:null}:point);
  const selectNearest=(px:number,py:number,sx:number,sy:number)=>{
   const column=Math.max(0,Math.min(years.length-1,Math.round((px-l)*(years.length-1)/(w-l-r))));
   if(py>h-b+8){setPeriod(column);return}
@@ -34,7 +36,7 @@ export function SupplyPanel({title,unit,years,series,description,comparable=true
    const d=Math.hypot((x(i)-px)*sx,(y(v)-py)*sy);
    if(d<gap){gap=d;best={period:i,company:j}}
   }));
-  if(best&&gap<=24)setSelected(best);else setPeriod(column);
+  if(best&&gap<=24)togglePoint(best);else setPeriod(column);
  };
  return <section className="panel semi-supply-chart" aria-label={title}>
   <h3>{title}</h3>
@@ -50,7 +52,7 @@ export function SupplyPanel({title,unit,years,series,description,comparable=true
     onClick={event=>{
      const point=(event.target as Element).closest('circle[data-supply-company]');
      if(point){
-      setSelected({period:Number(point.getAttribute('data-supply-index')),company:Number(point.getAttribute('data-supply-company'))});
+      togglePoint({period:Number(point.getAttribute('data-supply-index')),company:Number(point.getAttribute('data-supply-company'))});
       return;
      }
      const box=event.currentTarget.getBoundingClientRect();

@@ -324,10 +324,10 @@ function LineChart({data,keyName,label,height=220,comparisonData}:{data:any[];ke
    <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={label}>
     <path d={path} fill="none" stroke="#68c5d4" strokeWidth="2.1" vectorEffect="non-scaling-stroke"/>
     {selected!==null&&<line x1="0" y1={points[selected][1]} x2="100" y2={points[selected][1]} stroke="#f0c779" strokeWidth="1.2" strokeDasharray="3 2" vectorEffect="non-scaling-stroke"/>}
-    {points.map((p,i)=><g key={i} onClick={()=>setSelected(i)} style={{cursor:'pointer'}}><circle cx={p[0]} cy={p[1]} r="4.2" fill="transparent"/><circle cx={p[0]} cy={p[1]} r={selected===i?2.5:1.7} fill={selected===i?'#f0c779':'#9cdae1'} stroke={selected===i?'#fff0c7':'#101a23'} strokeWidth=".7" vectorEffect="non-scaling-stroke"/></g>)}
+    {points.map((p,i)=><g key={i} onClick={()=>setSelected(previous=>previous===i?null:i)} style={{cursor:'pointer'}}><circle cx={p[0]} cy={p[1]} r="4.2" fill="transparent"/><circle cx={p[0]} cy={p[1]} r={selected===i?2.5:1.7} fill={selected===i?'#f0c779':'#9cdae1'} stroke={selected===i?'#fff0c7':'#101a23'} strokeWidth=".7" vectorEffect="non-scaling-stroke"/></g>)}
    </svg>
   </div>
-  <div className="line-labels">{data.map((d,i)=><button type="button" className={selected===i?'chosen':''} key={i} onClick={()=>setSelected(i)}>{d.year||d.period||d.month}</button>)}</div>
+  <div className="line-labels">{data.map((d,i)=><button type="button" className={selected===i?'chosen':''} key={i} onClick={()=>setSelected(previous=>previous===i?null:i)}>{d.year||d.period||d.month}</button>)}</div>
   {!isScore&&<small>{visibleLabel} · {fmt(min)}–{fmt(max)}</small>}
  </div>
 }
@@ -364,7 +364,7 @@ function MultiLineChart({series,label,height=220,zeroBaseline=true,normalizeToFi
  const deltaPct=delta!==null&&previous?.value?delta/previous.value*100:null;
  const signed=(v:number)=>v>0?'+':'';
  const fmt=(v:number,unit:string)=>unit.toLowerCase().includes('usd')?'$'+v.toFixed(2):v.toLocaleString('ko-KR',{maximumFractionDigits:2});
- const selectPoint=(si:number,period:string)=>{setActiveSeriesIndex(si);setSelected({series:si,period})};
+ const selectPoint=(si:number,period:string)=>{setActiveSeriesIndex(si);setSelected(previous=>previous?.series===si&&previous.period===period?null:{series:si,period})};
  const unitIsPrice=series.length>0&&series.every(item=>isUsdPriceSeries(item.unit));
  const pricePoint=unitIsPrice&&selected&&activeSeries&&activeValue!==undefined&&(!priceRate||activeIndexValue!==undefined&&selectedPeriodIndex>=0)
    ?formatPricePoint(selected.period,activeSeries.name,activeValue,previous):null;
